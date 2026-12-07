@@ -1,18 +1,60 @@
-import { useEffect } from "react";
-import API_URL from "./services/api";
+import { useState } from "react";
+import {
+    BrowserRouter,
+    Routes,
+    Route,
+    Navigate
+} from "react-router-dom";
+
+import Register from "./pages/Register";
+import Login from "./pages/Login";
+import Todo from "./pages/Todo";
 
 function App() {
+    const [user, setUser] = useState(null);
 
-    useEffect(() => {
-        fetch(`${API_URL}/api/health`)
-            .then(res => res.json())
-            .then(data => console.log("Backend response:", data))
-            .catch(error => console.error("Connection error:", error));
-    }, []);
+    const handleLogout = () => {
+        setUser(null);
+    };
 
     return (
-        <h1>Admin Dashboard</h1>
+        <BrowserRouter>
+            <Routes>
+
+                <Route
+                    path="/"
+                    element={<Navigate to="/register" />}
+                />
+
+                <Route
+                    path="/register"
+                    element={<Register />}
+                />
+
+                <Route
+                    path="/login"
+                    element={<Login setUser={setUser} />}
+                />
+
+                <Route
+                    path="/todo"
+                    element={
+                        user ? (
+                            <Todo
+                                user={user}
+                                onLogout={handleLogout}
+                            />
+                        ) : (
+                            <Navigate to="/login" />
+                        )
+                    }
+                />
+
+            </Routes>
+        </BrowserRouter>
     );
 }
 
 export default App;
+
+

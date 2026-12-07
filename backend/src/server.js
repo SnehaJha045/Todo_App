@@ -1,52 +1,34 @@
+import dotenv from "dotenv";
+dotenv.config();
 import express from "express";
 import cors from "cors";
-import { ENV } from "./config/env.js";
-import { connectDB } from "./config/db.js";
-import { clerkMiddleware } from "@clerk/express";
+import connectDB from "./config/db.js";
+import taskRoutes from "./routes/taskRoutes.js";
+import userRoutes from "./routes/userRoutes.js";
 
 const app = express();
 
+// Middleware
 app.use(cors({
-    origin: [
-        "http://localhost:5173",
-        "https://expo-e-commerce-app.vercel.app"
-    ]
+    origin:"http://localhost:5173"
 }));
-
 app.use(express.json());
-app.use(clerkMiddleware());
 
-app.get("/", (req, res) => {
-    res.send("Backend server is running successfully!");
-});
+// Connect routes
+app.use("/api/tasks", taskRoutes);
+app.use("/api/users", userRoutes);
 
-app.get("/api/health", (req, res) => {
-    res.status(200).json({
-        message: "Success",
-        status: "Backend is running"
+// Start server
+const PORT = 5000;
+connectDB()
+.then(() => {
+    app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
     });
+})
+.catch((error) => {
+    console.error("Database connection failed:", error);
+    process.exit(1);
 });
 
-// Export for Vercel
-export default app;
-
-// Run locally only
-if (process.env.NODE_ENV !== "production") {
-    const startServer = async () => {
-        try {
-            await connectDB();
-
-            app.listen(ENV.PORT, () => {
-                console.log(`Server is running on port ${ENV.PORT}`);
-                console.log(`Health check: http://localhost:${ENV.PORT}/api/health`);
-            });
-
-        } catch (error) {
-            console.error("Server startup error:", error);
-            process.exit(1);
-        }
-    };
-
-    startServer();
-}
-
+       
