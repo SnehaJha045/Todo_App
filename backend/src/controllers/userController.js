@@ -280,10 +280,10 @@ export const logoutUser = async (req, res) => {
             }
 
             res.clearCookie("connect.sid", {
-                httpOnly: true,
-                secure: false,
-                sameSite: "lax",
-                path: "/"
+               httpOnly: true,
+               secure: isProduction,
+               sameSite: isProduction ? "none" : "lax",
+               path: "/"
             });
 
             res.status(200).json({

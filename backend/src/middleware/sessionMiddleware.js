@@ -1,8 +1,11 @@
+
 import dotenv from "dotenv";
 dotenv.config();
 
 import session from "express-session";
 import MongoStore from "connect-mongo";
+
+const isProduction = process.env.NODE_ENV === "production";
 
 const sessionMiddleware = session({
     secret: process.env.SESSION_SECRET,
@@ -17,8 +20,8 @@ const sessionMiddleware = session({
 
     cookie: {
         httpOnly: true,
-        secure: false,
-        sameSite: "lax",
+        secure: isProduction,
+        sameSite: isProduction ? "none" : "lax",
         maxAge: 24 * 60 * 60 * 1000
     }
 });

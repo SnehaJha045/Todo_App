@@ -1,3 +1,4 @@
+
 import dotenv from "dotenv";
 dotenv.config();
 
@@ -14,7 +15,10 @@ import sessionMiddleware from "./middleware/sessionMiddleware.js";
 
 const app = express();
 
-// Middleware
+// Important for secure cookies behind Render's proxy
+app.set("trust proxy", 1);
+
+// Middleware order
 app.use(corsMiddleware);
 app.use(jsonMiddleware);
 app.use(sessionMiddleware);
@@ -24,8 +28,7 @@ app.use("/api/tasks", taskRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/lists", listRoutes);
 
-// Start server
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
 connectDB()
     .then(() => {
@@ -37,4 +40,4 @@ connectDB()
         console.error("Database connection failed:", error);
         process.exit(1);
     });
-       
+
