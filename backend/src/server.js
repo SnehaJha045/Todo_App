@@ -33,8 +33,8 @@ const PORT = process.env.PORT || 5000;
 connectDB()
     .then(() => {
         app.listen(PORT, "0.0.0.0", () => {
-            console.log("PORT variable:", process.env.PORT);
-            console.log(`Server running on port ${PORT}`);
+            console.log("Actual PORT:", process.env.PORT);
+            console.log("Server listening on:", PORT);
         });
     })
     .catch((error) => {
