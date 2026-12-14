@@ -21,6 +21,7 @@ function Login({ setUser }) {
                 headers: {
                     "Content-Type": "application/json"
                 },
+                credentials: "include",
                 body: JSON.stringify({
                     email,
                     password
@@ -30,6 +31,11 @@ function Login({ setUser }) {
             const data = await response.json();
 
             if (response.ok && data.success) {
+
+                if (!data.user?._id) {
+                    alert("User ID was not received from backend");
+                    return;
+                }
 
                 alert("Login successful!");
 

@@ -7,18 +7,16 @@ import {
     updateTask
 } from "../controllers/taskController.js";
 
+import authMiddleware from "../middleware/authMiddleware.js";
+
 const router = express.Router();
 
-// GET all tasks
-router.get("/", getTasks);
+router.get("/", authMiddleware, getTasks);
 
-// POST a new task
-router.post("/", addTask);
+router.post("/", authMiddleware, addTask);
 
-// DELETE a task
-router.delete("/:id", deleteTask);
+router.delete("/:id", authMiddleware, deleteTask);
 
-//update a task
-router.put("/:id", updateTask);
+router.put("/:id", authMiddleware, updateTask);
 
 export default router;

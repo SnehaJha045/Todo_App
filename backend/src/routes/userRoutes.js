@@ -3,30 +3,33 @@ import express from "express";
 
 import {
     registerUser,
-    loginUser,
     getUsers,
     getUserById,
     updateUser,
-    deleteUser
+    deleteUser,
+    loginUser,
+    logoutUser,
+    getCurrentUser
 } from "../controllers/userController.js";
+
+import authMiddleware from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
-// Registration
+// Public routes
 router.post("/register", registerUser);
-
-// Login
 router.post("/login", loginUser);
 
-// Get all users
-router.get("/", getUsers);
+// Protected routes
+router.post("/logout", authMiddleware, logoutUser);
 
-// Get single user
-router.get("/:id", getUserById);
+// Get currently logged-in user
+router.get("/me", authMiddleware, getCurrentUser);
 
-router.put("/:id", updateUser);
-
-// Delete user
-router.delete("/:id", deleteUser);
+// Existing CRUD routes
+router.get("/", authMiddleware, getUsers);
+router.get("/:id", authMiddleware, getUserById);
+router.put("/:id", authMiddleware, updateUser);
+router.delete("/:id", authMiddleware, deleteUser);
 
 export default router;

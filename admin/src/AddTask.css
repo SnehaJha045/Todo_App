@@ -1,0 +1,357 @@
+
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+.atm-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    display: grid;
+    place-items: center;
+    z-index: 30;
+    padding: 16px;
+}
+
+.atm-modal {
+    --blue: #0b63ff;
+    --blue-soft: #eaf0ff;
+    --grey: #f3f3f3;
+    --ink: #0d0d0d;
+
+    width: min(430px, 100%);
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 18px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    text-align: left;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+}
+
+.atm-modal *,
+.atm-modal *::before,
+.atm-modal *::after {
+    box-sizing: border-box;
+}
+
+/* ---------- Button reset ---------- */
+
+.atm-modal button {
+    all: unset;
+    box-sizing: border-box;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+/* Remove blue focus boundary from modal controls */
+.atm-modal button:focus,
+.atm-modal button:active,
+.atm-modal input:focus,
+.atm-modal select:focus,
+.atm-modal .atm-select:focus-within {
+    outline: none;
+    box-shadow: none;
+}
+
+.atm-modal button:disabled {
+    cursor: not-allowed;
+}
+
+/* ---------- Title row ---------- */
+
+.atm-modal .atm-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--grey);
+    border-radius: 10px;
+    padding: 8px 10px;
+}
+
+.atm-modal .atm-title-box {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    border: 1.5px solid #c9c9c9;
+    border-radius: 6px;
+    background: #fff;
+}
+
+.atm-modal .atm-title-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font: inherit;
+    color: var(--ink);
+    padding: 4px 0;
+}
+
+.atm-modal .atm-title-input::placeholder {
+    color: #8a8a8a;
+}
+
+.atm-modal .atm-chip {
+    background: #fff;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 12px;
+    color: #444;
+    white-space: nowrap;
+}
+
+/* ---------- List select + icon buttons ---------- */
+
+.atm-modal .atm-options {
+    display: flex;
+    gap: 8px;
+}
+
+.atm-modal .atm-select {
+    position: relative;
+    flex: 1;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #dcdcdc;
+    border-radius: 10px;
+    padding: 0 12px;
+    background: #fff;
+}
+
+.atm-modal .atm-select select {
+    appearance: none;
+    -webkit-appearance: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0 36px 0 42px;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.atm-modal .atm-select svg {
+    margin-left: auto;
+    pointer-events: none;
+}
+
+.atm-modal .atm-list-box {
+    width: 20px;
+    height: 20px;
+    flex: none;
+    border-radius: 6px;
+    border: 1.6px solid var(--ink);
+    background: #fff;
+    pointer-events: none;
+}
+
+.atm-modal .atm-list-box.purple {
+    border-color: #a43cf0;
+}
+
+.atm-modal .atm-list-box.blue {
+    border-color: var(--blue);
+}
+
+.atm-modal .atm-square {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border: 1px solid #dcdcdc;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+}
+
+.atm-modal .atm-square.active {
+    background: #000;
+    border-color: #000;
+    color: #fff;
+}
+
+/* ---------- Month bar ---------- */
+
+.atm-modal .atm-month {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--blue-soft);
+    border-radius: 999px;
+    padding: 4px;
+}
+
+.atm-modal .atm-round {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #fff;
+    color: var(--ink);
+}
+
+.atm-modal .atm-month-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--blue);
+    font-weight: 600;
+}
+
+/* ---------- Calendar ---------- */
+
+.atm-modal .atm-grid {
+    display: grid;
+    gap: 8px;
+}
+
+.atm-modal .atm-calendar {
+    grid-template-columns: repeat(7, 1fr);
+    padding: 6px 4px 0;
+    justify-items: center;
+}
+
+.atm-modal .atm-weekday {
+    font-weight: 600;
+    color: #444;
+    padding: 6px 0 4px;
+}
+
+.atm-modal .atm-day {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--blue-soft);
+    color: var(--blue);
+    font-weight: 500;
+    transition: background 0.15s ease;
+}
+
+.atm-modal .atm-day:hover:not(:disabled) {
+    background: #d6e2ff;
+}
+
+.atm-modal .atm-day.muted {
+    background: var(--grey);
+    color: #c3c3c3;
+}
+
+.atm-modal .atm-day.selected,
+.atm-modal .atm-day.selected:hover {
+    background: var(--blue);
+    color: #fff;
+}
+
+/* ---------- Time view ---------- */
+
+.atm-modal .atm-range {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #dcdcdc;
+    border-radius: 999px;
+    padding: 3px;
+}
+
+.atm-modal .atm-range-pill {
+    flex: 1;
+    text-align: center;
+    padding: 9px 0;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    color: var(--blue);
+    font-weight: 500;
+}
+
+.atm-modal .atm-range-dash {
+    color: #888;
+}
+
+.atm-modal .atm-hours {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.atm-modal .atm-hour {
+    height: 40px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    background: var(--grey);
+    color: #555;
+    font-weight: 500;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.atm-modal .atm-hour:hover {
+    background: #e6e6e6;
+}
+
+.atm-modal .atm-hour.range {
+    background: var(--blue-soft);
+    color: var(--blue);
+}
+
+.atm-modal .atm-hour.end,
+.atm-modal .atm-hour.end:hover {
+    background: var(--blue);
+    color: #fff;
+}
+
+/* ---------- Main buttons ---------- */
+
+.atm-modal .atm-soft,
+.atm-modal .atm-save {
+    display: grid;
+    place-items: center;
+    height: 46px;
+    border-radius: 999px;
+    font-weight: 600;
+    width: 100%;
+    transition: background 0.15s ease;
+    text-align: center;
+}
+
+.atm-modal .atm-soft {
+    background: var(--blue-soft);
+    color: var(--blue);
+}
+
+.atm-modal .atm-soft:hover:not(:disabled) {
+    background: #dbe6ff;
+}
+
+.atm-modal .atm-soft:disabled {
+    opacity: 0.5;
+}
+
+.atm-modal .atm-save {
+    background: var(--blue);
+    color: #fff;
+}
+
+.atm-modal .atm-save:hover {
+    background: #0956e0;
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .atm-modal * {
+        transition: none !important;
+    }
+}

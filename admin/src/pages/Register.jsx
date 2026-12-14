@@ -22,6 +22,7 @@ function Register() {
                 headers: {
                     "Content-Type": "application/json"
                 },
+                credentials: "include",
                 body: JSON.stringify({
                     name,
                     email,
@@ -42,7 +43,9 @@ function Register() {
                 navigate("/login");
 
             } else {
+
                 alert(data.message || "Registration failed");
+
             }
 
         } catch (error) {
@@ -100,4 +103,3 @@ function Register() {
 }
 
 export default Register;
-

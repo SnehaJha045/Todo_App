@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
     BrowserRouter,
     Routes,
@@ -9,31 +9,120 @@ import {
 import Register from "./pages/Register";
 import Login from "./pages/Login";
 import Todo from "./pages/Todo";
+import API_URL from "./services/api";
 
 function App() {
-    const [user, setUser] = useState(null);
 
-    const handleLogout = () => {
-        setUser(null);
+    const [user, setUser] = useState(null);
+    const [loading, setLoading] = useState(true);
+
+    // Check whether the user has an active session
+    useEffect(() => {
+
+        const checkSession = async () => {
+
+            try {
+
+                const response = await fetch(`${API_URL}/users/me`, {
+                    method: "GET",
+                    credentials: "include"
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+
+                    setUser(data.user);
+
+                } else {
+
+                    setUser(null);
+
+                }
+
+            } catch (error) {
+
+                console.error("Session check failed:", error);
+                setUser(null);
+
+            } finally {
+
+                setLoading(false);
+
+            }
+        };
+
+        checkSession();
+
+    }, []);
+
+
+    // Logout user
+    const handleLogout = async () => {
+
+        try {
+
+            const response = await fetch(`${API_URL}/users/logout`, {
+                method: "POST",
+                credentials: "include"
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+
+                setUser(null);
+
+            } else {
+
+                alert(data.message || "Logout failed");
+
+            }
+
+        } catch (error) {
+
+            console.error("Logout error:", error);
+
+        }
     };
 
+
+    // Wait until session check finishes
+    if (loading) {
+
+        return <h2>Loading...</h2>;
+
+    }
+
     return (
+
         <BrowserRouter>
+
             <Routes>
 
                 <Route
                     path="/"
-                    element={<Navigate to="/register" />}
+                    element={
+                        <Navigate to={user ? "/todo" : "/login"} />
+                    }
                 />
 
                 <Route
                     path="/register"
-                    element={<Register />}
+                    element={
+                        user ? <Navigate to="/login" /> : <Register />
+                    }
                 />
 
                 <Route
                     path="/login"
-                    element={<Login setUser={setUser} />}
+                    element={
+                        user ? (
+                            <Navigate to="/todo" />
+                        ) : (
+                            <Login setUser={setUser} />
+                        )
+                    }
                 />
 
                 <Route
@@ -51,10 +140,10 @@ function App() {
                 />
 
             </Routes>
+
         </BrowserRouter>
+
     );
 }
 
 export default App;
-
-

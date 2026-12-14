@@ -7,7 +7,6 @@ export const registerUser = async (req, res) => {
     try {
         const { name, email, password } = req.body;
 
-        // Check required fields
         if (!name || !email || !password) {
             return res.status(400).json({
                 success: false,
@@ -15,7 +14,6 @@ export const registerUser = async (req, res) => {
             });
         }
 
-        // Check if email already exists
         const existingUser = await User.findOne({ email });
 
         if (existingUser) {
@@ -25,10 +23,8 @@ export const registerUser = async (req, res) => {
             });
         }
 
-        // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Create new user
         const user = await User.create({
             name,
             email,
@@ -109,7 +105,6 @@ export const updateUser = async (req, res) => {
         if (name !== undefined) updateData.name = name;
         if (email !== undefined) updateData.email = email;
 
-        // Hash password if a new password is provided
         if (password) {
             updateData.password = await bcrypt.hash(password, 10);
         }
@@ -167,11 +162,12 @@ export const deleteUser = async (req, res) => {
     }
 };
 
+
+// POST: Login user and create session
 export const loginUser = async (req, res) => {
     try {
         const { email, password } = req.body;
 
-        // Check required fields
         if (!email || !password) {
             return res.status(400).json({
                 success: false,
@@ -179,17 +175,15 @@ export const loginUser = async (req, res) => {
             });
         }
 
-        // Find user by email
         const user = await User.findOne({ email });
 
         if (!user) {
-            return res.status(404).json({
+            return res.status(401).json({
                 success: false,
-                message: "User not found"
+                message: "Invalid email or password"
             });
         }
 
-        // Compare entered password with hashed password
         const isMatch = await bcrypt.compare(
             password,
             user.password
@@ -202,7 +196,25 @@ export const loginUser = async (req, res) => {
             });
         }
 
-        // Login successful
+        // Generate a new session ID
+        await new Promise((resolve, reject) => {
+            req.session.regenerate((error) => {
+                if (error) reject(error);
+                else resolve();
+            });
+        });
+
+        // Store logged-in user's ID in session
+        req.session.userId = user._id.toString();
+
+        // Save session
+        await new Promise((resolve, reject) => {
+            req.session.save((error) => {
+                if (error) reject(error);
+                else resolve();
+            });
+        });
+
         res.status(200).json({
             success: true,
             message: "Login successful",
@@ -211,6 +223,73 @@ export const loginUser = async (req, res) => {
                 name: user.name,
                 email: user.email
             }
+        });
+
+    } catch (error) {
+        console.error("Login error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
+
+
+// GET: Get currently logged-in user
+export const getCurrentUser = async (req, res) => {
+    try {
+
+        // Get user ID from the session middleware
+        const user = await User.findById(req.userId).select("-password");
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            user
+        });
+
+    } catch (error) {
+
+        console.error("Get current user error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};
+
+
+// POST: Logout user
+export const logoutUser = async (req, res) => {
+    try {
+        req.session.destroy((error) => {
+
+            if (error) {
+                return res.status(500).json({
+                    success: false,
+                    message: "Logout failed"
+                });
+            }
+
+            res.clearCookie("connect.sid", {
+                httpOnly: true,
+                secure: false,
+                sameSite: "lax",
+                path: "/"
+            });
+
+            res.status(200).json({
+                success: true,
+                message: "Logout successful"
+            });
         });
 
     } catch (error) {

@@ -1,0 +1,216 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+    min-height: 100vh;
+    padding: 30px;
+}
+
+/* Main outer container */
+.todo-container {
+    max-width: 1100px;
+    min-height: 650px;
+    margin: 20px auto;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 22px;
+    padding: 25px 30px;
+}
+
+/* Header */
+.todo-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+}
+
+.todo-header h2 {
+    color: #555;
+    font-size: 24px;
+}
+
+.task-count {
+    color: #999;
+    font-size: 13px;
+}
+
+/* Main layout */
+.todo-content {
+    display: flex;
+    gap: 35px;
+}
+
+/* Left sidebar */
+.sidebar {
+    width: 110px;
+    border-right: 1px solid #eee;
+    min-height: 450px;
+}
+
+.profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    color: #555;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.profile-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: #e8ddff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 21px;
+}
+
+/* Main task area */
+.main-content {
+    flex: 1;
+}
+
+/* Add task */
+.add-task-section {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-bottom: 30px;
+}
+
+.add-task-section input {
+    width: 280px;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    outline: none;
+}
+
+.add-task-section input:focus {
+    border-color: #aaa;
+}
+
+.add-button {
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 50%;
+    background: #333;
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.add-button:hover {
+    background: #555;
+}
+
+/* Task cards */
+.task-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.task-card {
+    width: 260px;
+    min-height: 115px;
+    padding: 18px;
+    border-radius: 10px;
+    background: #fff9d9;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.task-details {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+.task-details h3 {
+    font-size: 15px;
+    color: #444;
+    margin-bottom: 12px;
+}
+
+.task-details p {
+    font-size: 11px;
+    color: #888;
+    line-height: 1.5;
+}
+
+.task-card input {
+    cursor: pointer;
+    margin-top: 3px;
+    accent-color: #777;
+}
+
+.empty-message {
+    color: #999;
+    margin-top: 30px;
+}
+
+/* Delete section */
+.delete-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 35px;
+    color: #888;
+    font-size: 13px;
+}
+
+.delete-section button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 7px;
+    background: #e76b6b;
+    color: white;
+    cursor: pointer;
+}
+
+.delete-section button:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+
+    body {
+        padding: 10px;
+    }
+
+    .todo-container {
+        padding: 20px 15px;
+    }
+
+    .todo-content {
+        gap: 15px;
+    }
+
+    .sidebar {
+        width: 75px;
+    }
+
+    .task-card {
+        width: 100%;
+    }
+
+    .add-task-section input {
+        width: 100%;
+    }
+}
