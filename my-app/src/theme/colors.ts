@@ -10,4 +10,5 @@ export const COLORS = {
     icon: '#668CCB',
     white: '#FFFFFF',
     black: '#000000',
+    
 };

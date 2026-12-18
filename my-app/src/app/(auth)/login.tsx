@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 
 import {
     View,
@@ -7,6 +7,7 @@ import {
     ScrollView,
     StatusBar,
     TouchableOpacity,
+    Alert,
 } from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,10 +19,104 @@ import CustomButton from '../../components/common/CustomButton';
 import SocialLogin from '../../components/common/SocialLogin';
 
 import { authStyles as styles } from '../../styles/authStyles';
+import home from '../(tabs)/home';
 
 export default function LoginScreen() {
 
     const router = useRouter();
+
+    // Form states
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+
+     // Loading state
+    const [loading, setLoading] = useState(false);
+
+
+    // LOGIN FUNCTION
+    const handleLogin = async () => {
+
+        if (loading) return;
+
+        // Check empty fields
+        if (!email.trim() || !password) {
+            Alert.alert('Error', 'Please enter email and password.');
+            return;
+        }
+
+        // Email validation
+        const emailRegex = /^[a-z0-9._%+-]+@gmail\.com$/;
+
+        if (!emailRegex.test(email.trim())) {
+            Alert.alert(
+                'Invalid Email',
+                'Please enter a valid lowercase Gmail address.'
+            );
+            return;
+        }
+
+        try {
+
+            setLoading(true);
+
+            // API request
+            const response = await fetch(
+                `${process.env.EXPO_PUBLIC_API_URL}/api/users/login`,
+                {
+                    method: 'POST',
+
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+
+                    // Preserve session cookie
+                    credentials: 'include',
+
+                    body: JSON.stringify({
+                        email: email.trim().toLowerCase(),
+                        password: password,
+                    }),
+                }
+            );
+
+            // Get backend response
+            const data = await response.json();
+
+            // Handle backend errors
+            if (!response.ok) {
+                throw new Error(
+                    data.message || 'Login failed.'
+                );
+            }
+
+            // Login successful
+            Alert.alert(
+                'Success',
+                data.message || 'Login successful!',
+                [
+                    {
+                        text: 'OK',
+                        onPress: () => router.replace('/(tabs)/home'),
+                    },
+                ]
+            );
+
+        } catch (error) {
+
+            Alert.alert(
+                'Login Failed',
+                error instanceof Error
+                    ? error.message
+                    : 'Something went wrong.'
+            );
+
+        } finally {
+
+            setLoading(false);
+
+        }
+    };
+
 
     return (
         <SafeAreaView style={styles.container}>
@@ -60,6 +155,8 @@ export default function LoginScreen() {
                     icon="mail"
                     placeholder="Email Address"
                     keyboardType="email-address"
+                    value={email}
+                    onChangeText={setEmail}
                 />
 
                 {/* Password Input */}
@@ -68,6 +165,8 @@ export default function LoginScreen() {
                     placeholder="Password"
                     secureTextEntry
                     showPasswordToggle
+                    value={password}
+                    onChangeText={setPassword}
                 />
 
                 {/* Forgot Password */}
@@ -82,8 +181,7 @@ export default function LoginScreen() {
                 {/* Login Button */}
                 <CustomButton
                     title="Login"
-                    onPress={() => console.log('Login')}
-                    variant="login"
+                    onPress={handleLogin}
                 />
 
                 {/* Social Login */}
