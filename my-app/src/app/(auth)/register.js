@@ -95,7 +95,7 @@ export default function RegisterScreen() {
 
             // API request
             const response = await fetch(
-                `${process.env.EXPO_PUBLIC_API_URL}/api/auth/register`,
+                `${process.env.EXPO_PUBLIC_API_URL}/api/users/register`,
                 {
                     method: 'POST',
 
