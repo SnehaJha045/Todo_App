@@ -2,19 +2,39 @@
 import User from "../models/userModel.js";
 import bcrypt from "bcrypt";
 
-// POST: Register a new user
+const isProduction = process.env.NODE_ENV === "production";
+
+
 export const registerUser = async (req, res) => {
     try {
-        const { name, email, password } = req.body;
+        const { name, phone, email, password } = req.body;
 
-        if (!name || !email || !password) {
+        // Check required fields
+        if (!name || !phone || !email || !password) {
             return res.status(400).json({
                 success: false,
                 message: "All fields are required"
             });
         }
 
-        const existingUser = await User.findOne({ email });
+        // Normalize values
+        const normalizedEmail = email.trim().toLowerCase();
+        const normalizedPhone = phone.trim();
+
+        // Validate phone number
+        const phoneRegex = /^(98|97)\d{8}$/;
+
+        if (!phoneRegex.test(normalizedPhone)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter a valid 10-digit phone number"
+            });
+        }
+
+        // Check if email already exists
+        const existingUser = await User.findOne({
+            email: normalizedEmail
+        });
 
         if (existingUser) {
             return res.status(409).json({
@@ -23,25 +43,43 @@ export const registerUser = async (req, res) => {
             });
         }
 
+        // Check if phone already exists
+        const existingPhone = await User.findOne({
+            phone: normalizedPhone
+        });
+
+        if (existingPhone) {
+            return res.status(409).json({
+                success: false,
+                message: "Phone number already registered"
+            });
+        }
+
+        // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
 
+        // Create user
         const user = await User.create({
-            name,
-            email,
+            name: name.trim(),
+            phone: normalizedPhone,
+            email: normalizedEmail,
             password: hashedPassword
         });
 
-        res.status(201).json({
+        return res.status(201).json({
             success: true,
             message: "User registered successfully",
             user: {
                 _id: user._id,
                 name: user.name,
+                phone: user.phone,
                 email: user.email
             }
         });
 
     } catch (error) {
+        console.error("Registration error:", error);
+
         res.status(500).json({
             success: false,
             message: error.message
@@ -96,14 +134,45 @@ export const getUserById = async (req, res) => {
 
 
 // PUT: Update user
+
 export const updateUser = async (req, res) => {
     try {
-        const { name, email, password } = req.body;
+        const { name, phone, email, password } = req.body;
 
         const updateData = {};
 
-        if (name !== undefined) updateData.name = name;
-        if (email !== undefined) updateData.email = email;
+        if (name !== undefined) {
+            updateData.name = name.trim();
+        }
+
+        if (phone !== undefined) {
+            const normalizedPhone = phone.trim();
+
+            if (!/^(98|97)\d{8}$/.test(normalizedPhone)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid phone number"
+                });
+            }
+
+            const existingPhone = await User.findOne({
+                phone: normalizedPhone,
+                _id: { $ne: req.params.id }
+            });
+
+            if (existingPhone) {
+                return res.status(409).json({
+                    success: false,
+                    message: "Phone number already registered"
+                });
+            }
+
+            updateData.phone = normalizedPhone;
+        }
+
+        if (email !== undefined) {
+            updateData.email = email.trim().toLowerCase();
+        }
 
         if (password) {
             updateData.password = await bcrypt.hash(password, 10);
@@ -112,7 +181,10 @@ export const updateUser = async (req, res) => {
         const user = await User.findByIdAndUpdate(
             req.params.id,
             updateData,
-            { new: true, runValidators: true }
+            {
+                new: true,
+                runValidators: true
+            }
         ).select("-password");
 
         if (!user) {
@@ -216,15 +288,15 @@ export const loginUser = async (req, res) => {
         });
 
         res.status(200).json({
-            success: true,
-            message: "Login successful",
+           success: true,
+           message: "Login successful",
             user: {
-                _id: user._id,
-                name: user.name,
-                email: user.email
-            }
+                 _id: user._id,
+                  name: user.name,
+                  phone: user.phone,
+                  email: user.email
+             }
         });
-
     } catch (error) {
         console.error("Login error:", error);
 
