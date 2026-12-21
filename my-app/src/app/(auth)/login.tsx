@@ -20,6 +20,7 @@ import SocialLogin from '../../components/common/SocialLogin';
 
 import { authStyles as styles } from '../../styles/authStyles';
 import home from '../(tabs)/home';
+import { useAuth } from '@/context/AuthContext';
 
 export default function LoginScreen() {
 
@@ -28,6 +29,9 @@ export default function LoginScreen() {
     // Form states
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+
+    const { login } = useAuth();
+
 
      // Loading state
     const [loading, setLoading] = useState(false);
@@ -55,67 +59,80 @@ export default function LoginScreen() {
             return;
         }
 
-        try {
+    //     try {
 
-            setLoading(true);
+    //         setLoading(true);
 
-            // API request
-            const response = await fetch(
-                `${process.env.EXPO_PUBLIC_API_URL}/api/users/login`,
-                {
-                    method: 'POST',
+    //         // API request
+    //         const response = await fetch(
+    //             `${process.env.EXPO_PUBLIC_API_URL}/api/users/login`,
+    //             {
+    //                 method: 'POST',
 
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
+    //                 headers: {
+    //                     'Content-Type': 'application/json',
+    //                 },
 
-                    // Preserve session cookie
-                    credentials: 'include',
+    //                 // Preserve session cookie
+    //                 credentials: 'include',
 
-                    body: JSON.stringify({
-                        email: email.trim().toLowerCase(),
-                        password: password,
-                    }),
-                }
-            );
+    //                 body: JSON.stringify({
+    //                     email: email.trim().toLowerCase(),
+    //                     password: password,
+    //                 }),
+    //             }
+    //         );
 
-            // Get backend response
-            const data = await response.json();
+    //         // Get backend response
+    //         const data = await response.json();
 
-            // Handle backend errors
-            if (!response.ok) {
-                throw new Error(
-                    data.message || 'Login failed.'
-                );
-            }
+    //         // Handle backend errors
+    //         if (!response.ok) {
+    //             throw new Error(
+    //                 data.message || 'Login failed.'
+    //             );
+    //         }
 
-            // Login successful
-            Alert.alert(
-                'Success',
-                data.message || 'Login successful!',
-                [
-                    {
-                        text: 'OK',
-                        onPress: () => router.replace('/(tabs)/home'),
-                    },
-                ]
-            );
+    //         // Login successful
+    //         Alert.alert(
+    //             'Success',
+    //             data.message || 'Login successful!',
+    //             [
+    //                 {
+    //                     text: 'OK',
+    //                     onPress: () => router.replace('/(tabs)/home'),
+    //                 },
+    //             ]
+    //         );
 
-        } catch (error) {
+    //     } catch (error) {
 
-            Alert.alert(
-                'Login Failed',
-                error instanceof Error
-                    ? error.message
-                    : 'Something went wrong.'
-            );
+    //         Alert.alert(
+    //             'Login Failed',
+    //             error instanceof Error
+    //                 ? error.message
+    //                 : 'Something went wrong.'
+    //         );
 
-        } finally {
+    //     } finally {
 
-            setLoading(false);
+    //         setLoading(false);
 
-        }
-    };
+    //     }
+    // };
+     try {
+    setLoading(true);
+    await login(email.trim().toLowerCase(), password);
+    router.replace('/(tabs)/home');
+  } catch (error) {
+    Alert.alert(
+      'Login Failed',
+      error instanceof Error ? error.message : 'Something went wrong.'
+    );
+  } finally {
+    setLoading(false);
+  }
+};
 
 
     return (
@@ -180,7 +197,7 @@ export default function LoginScreen() {
 
                 {/* Login Button */}
                 <CustomButton
-                    title="Login"
+                    title={loading ? 'Logging in...' : 'Login'}
                     onPress={handleLogin}
                 />
 

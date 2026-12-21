@@ -1,53 +1,39 @@
+import api, { clearSessionCookie } from './api';
 
-import API_URL from './api';
+export interface User {
+  _id: string;
+  name: string;
+  email: string;
+}
 
-type RegisterData = {
-    name: string;
-    phone: string;
-    email: string;
-    password: string;
-};
+export async function loginUser(email: string, password: string) {
+  const response = await api.post('/users/login', { email, password });
+  return response.data as { user: User };
+}
 
-export const registerUser = async (userData: RegisterData) => {
+export async function getCurrentUser() {
+  const response = await api.get('/users/me');
+  return response.data.user as User;
+}
 
-    const url = `${API_URL}/users/register`;
+export async function logoutUser() {
+  try {
+    await api.post('/users/logout');
+  } finally {
+    await clearSessionCookie();
+  }
+}
 
-    console.log('Registration URL:', url);
-    console.log('Registration data:', {
-        ...userData,
-        password: '********'
-    });
+export async function registerUser(
+  name: string,
+  email: string,
+  password: string
+) {
+  const response = await api.post('/users/register', {
+    name,
+    email,
+    password,
+  });
 
-    const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-        },
-        credentials: 'include',
-        body: JSON.stringify(userData),
-    });
-
-    // Read response as text first
-    const responseText = await response.text();
-
-    console.log('Status:', response.status);
-    console.log('Backend response:', responseText);
-
-    // Convert response to JSON
-    let data;
-
-    try {
-        data = JSON.parse(responseText);
-    } catch {
-        throw new Error(
-            `Backend returned invalid JSON. Status: ${response.status}. Response: ${responseText.substring(0, 200)}`
-        );
-    }
-
-    if (!response.ok) {
-        throw new Error(data.message || 'Registration failed.');
-    }
-
-    return data;
-};
+  return response.data as { user: User };
+}
