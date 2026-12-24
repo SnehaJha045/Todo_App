@@ -2,12 +2,13 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import TodoListItem from './TodoListItem';
+import { IconName } from '@/utils/listIcon';
 
 export type DisplayList = {
   id: string;
   name: string;
   count: string;
-  icon: 'folder';
+  icon: IconName;
   library: 'ion';
 };
 

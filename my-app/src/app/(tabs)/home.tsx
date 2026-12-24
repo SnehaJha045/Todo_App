@@ -14,6 +14,7 @@ import TodoLists, {
   type DisplayList,
 } from '../../components/home/TodoLists';
 import { COLORS } from '../../theme/colors';
+import { getAutoListIcon } from '@/utils/listIcon';
 import { deleteList as deleteListRequest, getLists } from '@/services/listServices';
 
 export default function TodoScreen() {
@@ -28,7 +29,7 @@ export default function TodoScreen() {
         id: list._id,
         name: list.name,
         count: '0 tasks',
-        icon: 'folder',
+        icon: getAutoListIcon(list.name),
         library: 'ion',
       }));
 
