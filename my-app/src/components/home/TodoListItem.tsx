@@ -78,7 +78,12 @@ export default function TodoListItem({
                 selected && styles.selectedList,
             ]}
             onPress={() => {
-                if (!deleteVisible) onPress();
+                if (deleteVisible) {
+                    setDeleteVisible(false);
+                    return;
+                }
+
+                onPress();
             }}
             onLongPress={() => setDeleteVisible(true)}
             delayLongPress={500}

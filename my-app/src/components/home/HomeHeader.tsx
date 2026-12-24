@@ -12,14 +12,17 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 
 import { COLORS } from '../../theme/colors';
+import { useAuth } from '../../context/AuthContext';
 
 export default function HomeHeader() {
+    const { user } = useAuth();
+
     return (
         <View style={styles.header}>
 
             <View>
                 <Text style={styles.greeting}>
-                    Hello, Sneha! 👋
+                     Hello, {user?.name ?? 'there'}! 👋
                 </Text>
 
                 <Text style={styles.subtitle}>

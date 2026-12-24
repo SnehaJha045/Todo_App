@@ -77,7 +77,10 @@ export default function TodoScreen() {
             setLists(remaining);
             if (activeList === name) setActiveList(remaining[0]?.name ?? '');
           } catch (error: any) {
-            const message = error?.response?.data?.message ?? 'Could not delete the list.';
+            const message =
+              error?.response?.data?.message ??
+              error?.message ??
+              'Check your internet connection and try again.';
             Alert.alert('Could not delete list', message);
           }
         },
