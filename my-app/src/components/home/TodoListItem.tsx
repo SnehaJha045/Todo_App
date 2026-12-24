@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 
 import {
     View,
@@ -7,6 +7,7 @@ import {
     TouchableOpacity,
     StyleSheet,
 } from 'react-native';
+import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 
 import {
     Ionicons,
@@ -20,13 +21,16 @@ type Props = {
     item: ListItem;
     selected: boolean;
     onPress: () => void;
+    onDelete: () => void;
 };
 
 export default function TodoListItem({
     item,
     selected,
     onPress,
+    onDelete,
 }: Props) {
+    const [deleteVisible, setDeleteVisible] = useState(false);
 
     // DISPLAY LIST ICON
     const renderListIcon = () => {
@@ -50,13 +54,34 @@ export default function TodoListItem({
         );
     };
 
+    const renderDeleteAction = () => (
+        <TouchableOpacity
+            style={styles.swipeDelete}
+            onPress={onDelete}
+            accessibilityRole="button"
+            accessibilityLabel={`Delete ${item.name} list`}
+        >
+            <Ionicons name="trash-outline" size={20} color={COLORS.white} />
+            <Text style={styles.deleteText}>Delete</Text>
+        </TouchableOpacity>
+    );
+
     return (
+      <Swipeable
+        renderRightActions={renderDeleteAction}
+        overshootRight={false}
+        rightThreshold={40}
+      >
         <TouchableOpacity
             style={[
                 styles.listItem,
                 selected && styles.selectedList,
             ]}
-            onPress={onPress}
+            onPress={() => {
+                if (!deleteVisible) onPress();
+            }}
+            onLongPress={() => setDeleteVisible(true)}
+            delayLongPress={500}
             activeOpacity={0.7}
         >
 
@@ -80,15 +105,26 @@ export default function TodoListItem({
                     {item.count}
                 </Text>
 
-                <Ionicons
-                    name="chevron-forward"
-                    size={20}
-                    color={COLORS.heading}
-                />
+                {deleteVisible ? (
+                    <TouchableOpacity
+                        onPress={onDelete}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Delete ${item.name} list`}
+                    >
+                        <Ionicons name="trash-outline" size={20} color="#D64545" />
+                    </TouchableOpacity>
+                ) : (
+                    <Ionicons
+                        name="chevron-forward"
+                        size={20}
+                        color={COLORS.heading}
+                    />
+                )}
 
             </View>
 
         </TouchableOpacity>
+      </Swipeable>
     );
 }
 
@@ -138,6 +174,20 @@ const styles = StyleSheet.create({
     taskCount: {
         fontSize: 12,
         color: COLORS.secondary,
+    },
+    swipeDelete: {
+        width: 82,
+        marginLeft: 8,
+        borderRadius: 16,
+        backgroundColor: '#D64545',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 3,
+    },
+    deleteText: {
+        color: COLORS.white,
+        fontSize: 12,
+        fontWeight: '600',
     },
 
 });

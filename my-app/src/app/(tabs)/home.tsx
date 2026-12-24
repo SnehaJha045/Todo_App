@@ -1,67 +1,122 @@
-
-import React, { useState } from 'react';
-
+import React, { useCallback, useEffect, useState } from 'react';
 import {
-    ScrollView,
-    StatusBar,
-    StyleSheet,
+  Alert,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
 } from 'react-native';
-
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import HomeHeader from '../../components/home/HomeHeader';
 import StatsCard from '../../components/home/StatsCard';
 import ListHeader from '../../components/home/ListHeader';
-import TodoLists from '../../components/home/TodoLists';
-
+import TodoLists, {
+  type DisplayList,
+} from '../../components/home/TodoLists';
 import { COLORS } from '../../theme/colors';
+import { deleteList as deleteListRequest, getLists } from '@/services/listServices';
 
 export default function TodoScreen() {
+  const [lists, setLists] = useState<DisplayList[]>([]);
+  const [activeList, setActiveList] = useState('');
 
-    const [activeList, setActiveList] = useState('Home');
+  const loadLists = useCallback(async () => {
+    try {
+      const backendLists = await getLists();
 
-    return (
-        <SafeAreaView style={styles.container}>
+      const displayLists: DisplayList[] = backendLists.map((list) => ({
+        id: list._id,
+        name: list.name,
+        count: '0 tasks',
+        icon: 'folder',
+        library: 'ion',
+      }));
 
-            <StatusBar barStyle="dark-content" />
+      setLists(displayLists);
 
-            <ScrollView
-                showsVerticalScrollIndicator={false}
-                contentContainerStyle={styles.scrollContent}
-            >
+      setActiveList((current) => {
+        if (current && displayLists.some((list) => list.name === current)) {
+          return current;
+        }
+        return displayLists[0]?.name ?? '';
+      });
+    } catch (error: any) {
+      const message =
+        error?.response?.data?.message ?? 'Could not load your lists.';
+      Alert.alert('Could not load lists', message);
+    }
+  }, []);
 
-                {/* HEADER */}
-                <HomeHeader />
+  useEffect(() => {
+    void loadLists();
+  }, [loadLists]);
 
-                {/* STATISTICS */}
-                <StatsCard />
+  const handleCreateList = (list: { _id: string; name: string }) => {
+    const newList: DisplayList = {
+      id: list._id,
+      name: list.name,
+      count: '0 tasks',
+      icon: 'folder',
+      library: 'ion',
+    };
 
-                {/* LIST HEADER */}
-                <ListHeader />
+    setLists((current) => [...current, newList]);
+    setActiveList(newList.name);
+  };
 
-                {/* TODO LISTS */}
-                <TodoLists
-                    activeList={activeList}
-                    setActiveList={setActiveList}
-                />
+  const handleDeleteList = (id: string, name: string) => {
+    Alert.alert('Delete list?', `Delete “${name}”?`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await deleteListRequest(id);
+            const remaining = lists.filter((list) => list.id !== id);
+            setLists(remaining);
+            if (activeList === name) setActiveList(remaining[0]?.name ?? '');
+          } catch (error: any) {
+            const message = error?.response?.data?.message ?? 'Could not delete the list.';
+            Alert.alert('Could not delete list', message);
+          }
+        },
+      },
+    ]);
+  };
 
-            </ScrollView>
+  return (
+    <SafeAreaView style={styles.container}>
+      <StatusBar barStyle="dark-content" />
 
-        </SafeAreaView>
-    );
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
+        <HomeHeader />
+        <StatsCard />
+
+        <ListHeader onCreateList={handleCreateList} />
+
+        <TodoLists
+          lists={lists}
+          activeList={activeList}
+          setActiveList={setActiveList}
+          onDeleteList={handleDeleteList}
+        />
+      </ScrollView>
+    </SafeAreaView>
+  );
 }
 
 const styles = StyleSheet.create({
-
-    container: {
-        flex: 1,
-        backgroundColor: COLORS.background,
-    },
-
-    scrollContent: {
-        paddingHorizontal: 20,
-        paddingTop: 12,
-        paddingBottom: 25,
-    },
-
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  scrollContent: {
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 25,
+  },
 });

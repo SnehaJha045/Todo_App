@@ -1,5 +1,6 @@
 
 import User from "../models/userModel.js";
+import List from "../models/listModel.js";
 import bcrypt from "bcrypt";
 
 const isProduction = process.env.NODE_ENV === "production";
@@ -65,6 +66,12 @@ export const registerUser = async (req, res) => {
             email: normalizedEmail,
             password: hashedPassword
         });
+
+        // Starter lists are created once, only for newly registered users.
+        await List.insertMany([
+            { name: "Study", userId: user._id },
+            { name: "Exercise", userId: user._id }
+        ]);
 
         return res.status(201).json({
             success: true,

@@ -1,51 +1,46 @@
-
 import React from 'react';
-
-import {
-    View,
-    StyleSheet,
-} from 'react-native';
-
-import { lists } from '../../data/todoLists';
+import { StyleSheet, View } from 'react-native';
 
 import TodoListItem from './TodoListItem';
 
+export type DisplayList = {
+  id: string;
+  name: string;
+  count: string;
+  icon: 'folder';
+  library: 'ion';
+};
+
 type Props = {
-    activeList: string;
-    setActiveList: (name: string) => void;
+  lists: DisplayList[];
+  activeList: string;
+  setActiveList: (name: string) => void;
+  onDeleteList: (id: string, name: string) => void;
 };
 
 export default function TodoLists({
-    activeList,
-    setActiveList,
+  lists,
+  activeList,
+  setActiveList,
+  onDeleteList,
 }: Props) {
-
-    return (
-        <View style={styles.listsContainer}>
-
-            {lists.map((item) => {
-
-                const selected = activeList === item.name;
-
-                return (
-                    <TodoListItem
-                        key={item.id}
-                        item={item}
-                        selected={selected}
-                        onPress={() => setActiveList(item.name)}
-                    />
-                );
-
-            })}
-
-        </View>
-    );
+  return (
+    <View style={styles.listsContainer}>
+      {lists.map((item) => (
+        <TodoListItem
+          key={item.id}
+          item={item}
+          selected={activeList === item.name}
+          onPress={() => setActiveList(item.name)}
+          onDelete={() => onDeleteList(item.id, item.name)}
+        />
+      ))}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-
-    listsContainer: {
-        gap: 9,
-    },
-
+  listsContainer: {
+    gap: 9,
+  },
 });

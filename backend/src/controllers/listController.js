@@ -63,3 +63,30 @@ export const createList = async (req, res) => {
         });
     }
 };
+
+// DELETE: Delete one of the logged-in user's lists
+export const deleteList = async (req, res) => {
+    try {
+        const list = await List.findOneAndDelete({
+            _id: req.params.id,
+            userId: req.userId
+        });
+
+        if (!list) {
+            return res.status(404).json({
+                success: false,
+                message: "List not found"
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            message: "List deleted successfully"
+        });
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: error.message
+        });
+    }
+};

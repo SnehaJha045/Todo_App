@@ -58,68 +58,6 @@ export default function LoginScreen() {
             );
             return;
         }
-
-    //     try {
-
-    //         setLoading(true);
-
-    //         // API request
-    //         const response = await fetch(
-    //             `${process.env.EXPO_PUBLIC_API_URL}/api/users/login`,
-    //             {
-    //                 method: 'POST',
-
-    //                 headers: {
-    //                     'Content-Type': 'application/json',
-    //                 },
-
-    //                 // Preserve session cookie
-    //                 credentials: 'include',
-
-    //                 body: JSON.stringify({
-    //                     email: email.trim().toLowerCase(),
-    //                     password: password,
-    //                 }),
-    //             }
-    //         );
-
-    //         // Get backend response
-    //         const data = await response.json();
-
-    //         // Handle backend errors
-    //         if (!response.ok) {
-    //             throw new Error(
-    //                 data.message || 'Login failed.'
-    //             );
-    //         }
-
-    //         // Login successful
-    //         Alert.alert(
-    //             'Success',
-    //             data.message || 'Login successful!',
-    //             [
-    //                 {
-    //                     text: 'OK',
-    //                     onPress: () => router.replace('/(tabs)/home'),
-    //                 },
-    //             ]
-    //         );
-
-    //     } catch (error) {
-
-    //         Alert.alert(
-    //             'Login Failed',
-    //             error instanceof Error
-    //                 ? error.message
-    //                 : 'Something went wrong.'
-    //         );
-
-    //     } finally {
-
-    //         setLoading(false);
-
-    //     }
-    // };
      try {
     setLoading(true);
     await login(email.trim().toLowerCase(), password);
