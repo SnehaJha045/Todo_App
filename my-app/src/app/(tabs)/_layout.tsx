@@ -1,7 +1,6 @@
 
 import React from 'react';
-
-import { Tabs } from 'expo-router';
+import { router, Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import {
@@ -70,7 +69,7 @@ export default function TabLayout() {
 
                     tabBarButton: () => (
                         <TouchableOpacity
-                            onPress={() => {}}
+                            onPress={() => router.push('/addTask')}
                             activeOpacity={0.8}
                             style={styles.plusTab}
                         >
@@ -118,7 +117,7 @@ export default function TabLayout() {
 
             {/* HIDE ADD TASK FROM TAB BAR */}
             <Tabs.Screen
-                name="add-task"
+                name="addTask"
                 options={{
                     href: null,
                 }}
