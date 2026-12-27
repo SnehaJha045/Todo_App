@@ -1,8 +1,12 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
+import { Ionicons } from '@expo/vector-icons';
 
 import TodoListItem from './TodoListItem';
-import { IconName } from '@/utils/listIcon';
+import type { IconName } from '@/utils/listIcon';
+import type { BackendTask } from '@/services/taskServices';
+import { COLORS } from '@/theme/colors';
 
 export type DisplayList = {
   id: string;
@@ -17,6 +21,9 @@ type Props = {
   activeList: string;
   setActiveList: (name: string) => void;
   onDeleteList: (id: string, name: string) => void;
+  tasksByListId: Record<string, BackendTask[]>;
+  loadingTasks: boolean;
+  onToggleTask: (task: BackendTask) => void;
 };
 
 export default function TodoLists({
@@ -24,24 +31,154 @@ export default function TodoLists({
   activeList,
   setActiveList,
   onDeleteList,
+  tasksByListId,
+  loadingTasks,
+  onToggleTask,
 }: Props) {
   return (
-    <View style={styles.listsContainer}>
-      {lists.map((item) => (
-        <TodoListItem
-          key={item.id}
-          item={item}
-          selected={activeList === item.name}
-          onPress={() => setActiveList(item.name)}
-          onDelete={() => onDeleteList(item.id, item.name)}
-        />
-      ))}
-    </View>
+    <FlatList
+      data={lists}
+      keyExtractor={(list) => list.id}
+      scrollEnabled={false}
+      contentContainerStyle={styles.listsContainer}
+      renderItem={({ item }) => {
+        const selected = activeList === item.name;
+        const tasks = tasksByListId[item.id] ?? [];
+        const listWithTaskCount = {
+          ...item,
+          count: `${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'}`,
+        };
+
+        return (
+          <View style={styles.listGroup}>
+            <TodoListItem
+              item={listWithTaskCount}
+              selected={selected}
+              onPress={() => setActiveList(selected ? '' : item.name)}
+              onDelete={() => onDeleteList(item.id, item.name)}
+            />
+
+            {selected && (
+              <FlatList
+                data={tasks}
+                keyExtractor={(task) => task._id}
+                scrollEnabled={false}
+                contentContainerStyle={styles.taskList}
+                ListEmptyComponent={
+                  <Text style={styles.emptyTasks}>
+                    {loadingTasks
+                      ? 'Loading tasks...'
+                      : 'No tasks in this list yet.'}
+                  </Text>
+                }
+                renderItem={({ item: task }) => (
+                  <Swipeable
+                    renderLeftActions={() => (
+                      <TouchableOpacity
+                        style={styles.completeAction}
+                        onPress={() => onToggleTask(task)}
+                        accessibilityRole="button"
+                        accessibilityLabel={task.isCompleted ? 'Mark task incomplete' : 'Complete task'}
+                      >
+                        {/* <Ionicons name="checkmark-circle" size={20} color={COLORS.white} /> */}
+                        <Text style={styles.completeActionText}>
+                          {task.isCompleted ? 'Undo' : 'Complete'}
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                    overshootLeft={false}
+                    leftThreshold={48}
+                  >
+                    <View style={styles.taskRow}>
+                    <Text
+                      style={[
+                        styles.taskTitle,
+                        task.isCompleted && styles.completedTaskTitle,
+                      ]}
+                    >
+                      {task.title}
+                    </Text>
+                    {task.timeFrom && task.timeUntil ? (
+                      <Text style={styles.taskTime}>
+                        {formatTime(task.timeFrom)} – {formatTime(task.timeUntil)}
+                      </Text>
+                    ) : null}
+                    </View>
+                  </Swipeable>
+                )}
+              />
+            )}
+          </View>
+        );
+      }}
+    />
   );
+}
+
+function formatTime(value: string) {
+  const [hourText, minute] = value.split(':');
+  const hour = Number(hourText);
+
+  return `${hour % 12 || 12}:${minute} ${hour < 12 ? 'AM' : 'PM'}`;
 }
 
 const styles = StyleSheet.create({
   listsContainer: {
     gap: 9,
+  },
+  listGroup: {
+    gap: 7,
+  },
+  taskList: {
+    gap: 7,
+    paddingLeft: 12,
+  },
+  emptyTasks: {
+    padding: 12,
+    color: COLORS.secondary,
+    fontSize: 13,
+  },
+  taskRow: {
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    paddingHorizontal: 13,
+    paddingVertical: 9,
+    borderRadius: 11,
+    backgroundColor: COLORS.white,
+  },
+  taskTitle: {
+    flex: 1,
+    color: COLORS.heading,
+    fontSize: 14,
+  },
+  completedTaskTitle: {
+    color: COLORS.inputText,
+    fontWeight: '700',
+    textDecorationLine: 'line-through',
+    textDecorationStyle: 'double',
+    textDecorationColor: '#243F78',
+  },
+  taskTime: {
+    color: COLORS.primary,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  completeAction: {
+    width: 88,
+    marginRight: 8,
+    borderRadius: 11,
+    backgroundColor: '#66cc66',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+  },
+  completeActionText: {
+    color: COLORS.white,
+    fontSize: 12,
+    fontWeight: '600',
   },
 });

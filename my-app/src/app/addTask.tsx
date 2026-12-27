@@ -111,6 +111,16 @@ export default function AddTaskScreen() {
     }
   }
 
+  <TouchableOpacity
+  style={[styles.addButton, saving && styles.disabledButton]}
+  onPress={handleAddTask}
+  disabled={saving || loadingLists}
+>
+  <Text style={styles.addButtonText}>
+    {saving ? 'Adding...' : 'Add Task'}
+  </Text>
+</TouchableOpacity>
+
   function openDatePicker() {
     setSelectedDate(
       dueDate ? new Date(`${dueDate}T12:00:00`) : new Date()

@@ -1,0 +1,109 @@
+diff --git a/node_modules/react-native-nepali-date-picker/src/CalendarInput/CalendarHelper/CalendarConstant.js b/node_modules/react-native-nepali-date-picker/src/CalendarInput/CalendarHelper/CalendarConstant.js
+index f66b75c..ba3f5e0 100644
+--- a/node_modules/react-native-nepali-date-picker/src/CalendarInput/CalendarHelper/CalendarConstant.js
++++ b/node_modules/react-native-nepali-date-picker/src/CalendarInput/CalendarHelper/CalendarConstant.js
+@@ -40,9 +40,9 @@ export const NUM_OF_WEEKS = 5;
+ 
+ export const FORMAT_DEFAULT = 'YYYY-MM-DD';
+ 
+-export const APP_COLOR = '#E97424';
++export const APP_COLOR = '#527FCB';
+ 
+-export const BACKGROUND_COLOR = 'white';
++export const BACKGROUND_COLOR = '#FFFFFF';
+ 
+ export const FONT_COLOR_WHITE_RGBA = 'rgba(255, 255, 255, 1)';
+ 
+@@ -50,4 +50,4 @@ export const FONT_COLOR_GREY_RGBA = 'rgba(211, 211, 211, 1)';
+ 
+ export const FONT_COLOR_BLACK_RGBA = 'rgba(0, 0, 0, 1)';
+ 
+-export const FONT_COLOR_GREY = '#008D7F';
++export const FONT_COLOR_GREY = '#647A9E';
+diff --git a/node_modules/react-native-nepali-date-picker/src/CalendarInput/Day.js b/node_modules/react-native-nepali-date-picker/src/CalendarInput/Day.js
+index 76cd282..ce51907 100644
+--- a/node_modules/react-native-nepali-date-picker/src/CalendarInput/Day.js
++++ b/node_modules/react-native-nepali-date-picker/src/CalendarInput/Day.js
+@@ -15,13 +15,15 @@ type Props = {
+ const styles = (isCurrentMonth, isSelectedDate) => StyleSheet.create({
+   container: {
+     backgroundColor: isSelectedDate && isCurrentMonth ? APP_COLOR : BACKGROUND_COLOR,
+-    width: `${100 / 7} %`,
+-    borderRadius: isSelectedDate && isCurrentMonth ? 50 : 0,
++    width: `${100 / 7}%`,
++    height: 40,
++    borderRadius: 20,
+     alignItems: 'center',
++    justifyContent: 'center',
+   },
+   textStyle: {
+     // eslint-disable-next-line no-nested-ternary
+-    color: isCurrentMonth ? (isSelectedDate ? 'white' : 'black') : 'grey',
++    color: isCurrentMonth ? (isSelectedDate ? '#FFFFFF' : '#243F78') : '#8498B5',
+   },
+ });
+ 
+diff --git a/node_modules/react-native-nepali-date-picker/src/CalendarInput/WeekHeader.js b/node_modules/react-native-nepali-date-picker/src/CalendarInput/WeekHeader.js
+index a51d3ea..5a2d63c 100644
+--- a/node_modules/react-native-nepali-date-picker/src/CalendarInput/WeekHeader.js
++++ b/node_modules/react-native-nepali-date-picker/src/CalendarInput/WeekHeader.js
+@@ -6,7 +6,7 @@ const days = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+ 
+ const DaysHeader = () => days && days.map((d, idx) => (
+   // eslint-disable-next-line
+-  <View key={idx} style={{ width: `${100 / 7} %`, alignItems: 'center' }}>
++  <View key={idx} style={{ width: `${100 / 7}%`, alignItems: 'center' }}>
+     <Text style={{ fontWeight: '500', color: d === 'S' ? APP_COLOR : FONT_COLOR_GREY }}> {d} </Text>
+   </View>
+ ));
+diff --git a/node_modules/react-native-nepali-date-picker/src/CalendarInput/index.js b/node_modules/react-native-nepali-date-picker/src/CalendarInput/index.js
+index a7fdc01..b8427b9 100644
+--- a/node_modules/react-native-nepali-date-picker/src/CalendarInput/index.js
++++ b/node_modules/react-native-nepali-date-picker/src/CalendarInput/index.js
+@@ -34,15 +34,15 @@ type Props = {
+ const styles = {
+   container: {
+     backgroundColor: BACKGROUND_COLOR,
+-    height: '50%',
+-    width: '88%',
++    width: '96%',
+     borderRadius: 10,
++    paddingBottom: 10,
+   },
+   header: {
+     backgroundColor: APP_COLOR,
+-    height: '33%',
+     borderTopRightRadius: 10,
+     borderTopLeftRadius: 10,
++    paddingTop: 8,
+   },
+   headerContainer: {
+     marginBottom: 10,
+@@ -216,6 +216,7 @@ class Calendar extends Component<Props> {
+                 <Dropdown
+                   value={monthList[date.getMonth()].value}
+                   data={monthList}
++                    itemCount={12}
+                   fontSize={20}
+                   containerStyle={{ marginTop: -15 }}
+                   itemColor={FONT_COLOR_BLACK_RGBA}
+diff --git a/node_modules/react-native-nepali-date-picker/src/common/Constant.js b/node_modules/react-native-nepali-date-picker/src/common/Constant.js
+index 97c54cd..f09de87 100644
+--- a/node_modules/react-native-nepali-date-picker/src/common/Constant.js
++++ b/node_modules/react-native-nepali-date-picker/src/common/Constant.js
+@@ -40,12 +40,12 @@ export const NUM_OF_WEEKS = 5;
+ 
+ export const FORMAT_DEFAULT = 'YYYY-MM-DD';
+ 
+-export const APP_COLOR = '#E97424';
++export const APP_COLOR = '#527FCB';
+ 
+-export const BACKGROUND_COLOR = 'white';
++export const BACKGROUND_COLOR = '#FFFFFF';
+ 
+ export const FONT_COLOR_WHITE_RGBA = 'rgba(255, 255, 255, 1)';
+ 
+-export const FONT_COLOR_GREY_RGBA = 'rgba(211, 211, 211, 1)';
++export const FONT_COLOR_GREY_RGBA = 'rgba(100, 122, 158, 1)';
+ 
+ export const FONT_COLOR_BLACK_RGBA = 'rgba(0, 0, 0, 1)';

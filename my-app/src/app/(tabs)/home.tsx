@@ -6,6 +6,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from 'expo-router';
 
 import HomeHeader from '../../components/home/HomeHeader';
 import StatsCard from '../../components/home/StatsCard';
@@ -15,11 +16,23 @@ import TodoLists, {
 } from '../../components/home/TodoLists';
 import { COLORS } from '../../theme/colors';
 import { getAutoListIcon } from '@/utils/listIcon';
+import {
+  getTasks,
+  updateTaskCompletion,
+  type BackendTask,
+} from '@/services/taskServices';
+
 import { deleteList as deleteListRequest, getLists } from '@/services/listServices';
 
 export default function TodoScreen() {
   const [lists, setLists] = useState<DisplayList[]>([]);
   const [activeList, setActiveList] = useState('');
+  const [tasksByListId, setTasksByListId] = useState<Record<string, BackendTask[]>>({});
+  const [loadingTasks, setLoadingTasks] = useState(true);
+  const allTasks = Object.values(tasksByListId).flat();
+  const totalTasks = allTasks.length;
+  const completedTasks = allTasks.filter((task) => task.isCompleted).length;
+  const pendingTasks = totalTasks - completedTasks;
 
   const loadLists = useCallback(async () => {
     try {
@@ -51,6 +64,74 @@ export default function TodoScreen() {
   useEffect(() => {
     void loadLists();
   }, [loadLists]);
+
+  const handleToggleTask = async (task: BackendTask) => {
+    const listId = task.listId;
+    if (!listId) return;
+
+    const nextCompleted = !task.isCompleted;
+    setTasksByListId((current) => ({
+      ...current,
+      [listId]: (current[listId] ?? []).map((item) =>
+        item._id === task._id ? { ...item, isCompleted: nextCompleted } : item
+      ),
+    }));
+
+    try {
+      await updateTaskCompletion(task._id, nextCompleted);
+    } catch (error: any) {
+      setTasksByListId((current) => ({
+        ...current,
+        [listId]: (current[listId] ?? []).map((item) =>
+          item._id === task._id ? { ...item, isCompleted: task.isCompleted } : item
+        ),
+      }));
+      Alert.alert(
+        'Could not update task',
+        error?.response?.data?.message ?? 'Please try again.'
+      );
+    }
+  };
+
+   useFocusEffect(
+  useCallback(() => {
+    if (lists.length === 0) {
+      setTasksByListId({});
+      setLoadingTasks(false);
+      return;
+    }
+
+    let cancelled = false;
+    setLoadingTasks(true);
+
+    Promise.all(
+      lists.map(async (list) => {
+        const tasks = await getTasks(list.id);
+        return [list.id, tasks] as const;
+      })
+    )
+      .then((results) => {
+        if (cancelled) return;
+
+        setTasksByListId(Object.fromEntries(results));
+      })
+      .catch((error: any) => {
+        if (!cancelled) {
+          Alert.alert(
+            'Could not load tasks',
+            error?.response?.data?.message ?? 'Please try again.'
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingTasks(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [lists])
+);
 
   const handleCreateList = (list: { _id: string; name: string }) => {
     const newList: DisplayList = {
@@ -98,7 +179,11 @@ export default function TodoScreen() {
         contentContainerStyle={styles.scrollContent}
       >
         <HomeHeader />
-        <StatsCard />
+        <StatsCard
+          totalTasks={totalTasks}
+          completedTasks={completedTasks}
+          pendingTasks={pendingTasks}
+        />
 
         <ListHeader onCreateList={handleCreateList} />
 
@@ -107,7 +192,11 @@ export default function TodoScreen() {
           activeList={activeList}
           setActiveList={setActiveList}
           onDeleteList={handleDeleteList}
+          tasksByListId={tasksByListId}
+          loadingTasks={loadingTasks}
+          onToggleTask={handleToggleTask}
         />
+
       </ScrollView>
     </SafeAreaView>
   );
@@ -124,3 +213,5 @@ const styles = StyleSheet.create({
     paddingBottom: 25,
   },
 });
+
+

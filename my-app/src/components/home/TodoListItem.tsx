@@ -61,7 +61,7 @@ export default function TodoListItem({
             accessibilityRole="button"
             accessibilityLabel={`Delete ${item.name} list`}
         >
-            <Ionicons name="trash-outline" size={20} color={COLORS.white} />
+            {/* <Ionicons name="trash-outline" size={20} color={COLORS.white} /> */}
             <Text style={styles.deleteText}>Delete</Text>
         </TouchableOpacity>
     );
@@ -118,13 +118,7 @@ export default function TodoListItem({
                     >
                         <Ionicons name="trash-outline" size={20} color="#D64545" />
                     </TouchableOpacity>
-                ) : (
-                    <Ionicons
-                        name="chevron-forward"
-                        size={20}
-                        color={COLORS.heading}
-                    />
-                )}
+                ) : null}
 
             </View>
 

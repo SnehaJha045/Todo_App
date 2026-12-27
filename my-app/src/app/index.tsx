@@ -1,5 +1,5 @@
 import { Redirect } from 'expo-router';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, StatusBar, View } from 'react-native';
 import { useAuth } from '../context/AuthContext';
 
 export default function Index() {
@@ -8,6 +8,7 @@ export default function Index() {
   if (loading) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        {/* <StatusBar barStyle="dark-content" /> */}
         <ActivityIndicator />
       </View>
     );
