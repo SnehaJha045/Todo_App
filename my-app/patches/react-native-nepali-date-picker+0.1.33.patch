@@ -20,18 +20,51 @@ index f66b75c..ba3f5e0 100644
  
 -export const FONT_COLOR_GREY = '#008D7F';
 +export const FONT_COLOR_GREY = '#647A9E';
+diff --git a/node_modules/react-native-nepali-date-picker/src/CalendarInput/CalendarHelper/NepaliCalendar.js b/node_modules/react-native-nepali-date-picker/src/CalendarInput/CalendarHelper/NepaliCalendar.js
+index 1a83085..aeddc6b 100644
+--- a/node_modules/react-native-nepali-date-picker/src/CalendarInput/CalendarHelper/NepaliCalendar.js
++++ b/node_modules/react-native-nepali-date-picker/src/CalendarInput/CalendarHelper/NepaliCalendar.js
+@@ -46,11 +46,9 @@ class NepaliCalendar implements Calendar {
+ 
+   getYearList() {
+     const yearList = [];
+-    const currentDate = new NepaliCalendar(this.date);
+-    let yearStart = currentDate.getYear() - 150;
+-    for (let i = 0; i < 200; i += 1) {
+-      yearList.push(yearStart);
+-      yearStart += 1;
++    // nepali-date includes conversion data only for 2000 BS through 2088 BS.
++    for (let year = 2000; year <= 2088; year += 1) {
++      yearList.push(year);
+     }
+     return yearList;
+   }
 diff --git a/node_modules/react-native-nepali-date-picker/src/CalendarInput/Day.js b/node_modules/react-native-nepali-date-picker/src/CalendarInput/Day.js
-index 76cd282..ce51907 100644
+index 76cd282..0840406 100644
 --- a/node_modules/react-native-nepali-date-picker/src/CalendarInput/Day.js
 +++ b/node_modules/react-native-nepali-date-picker/src/CalendarInput/Day.js
-@@ -15,13 +15,15 @@ type Props = {
+@@ -1,5 +1,5 @@
+ import React from 'react';
+-import { Text, TouchableHighlight, StyleSheet } from 'react-native';
++import { Text, TouchableHighlight, StyleSheet, View } from 'react-native';
+ import { APP_COLOR, BACKGROUND_COLOR } from './CalendarHelper/CalendarConstant';
+ 
+ 
+@@ -10,32 +10,50 @@ type Props = {
+   selectedDate: Array<Date>,
+   calendarDate: Array<Date>,
+   onChange: (Date) => void,
++  taskCount: number,
+ }
+ 
  const styles = (isCurrentMonth, isSelectedDate) => StyleSheet.create({
    container: {
      backgroundColor: isSelectedDate && isCurrentMonth ? APP_COLOR : BACKGROUND_COLOR,
 -    width: `${100 / 7} %`,
 -    borderRadius: isSelectedDate && isCurrentMonth ? 50 : 0,
 +    width: `${100 / 7}%`,
-+    height: 40,
++    height: 38,
++    position: 'relative',
 +    borderRadius: 20,
      alignItems: 'center',
 +    justifyContent: 'center',
@@ -43,6 +76,38 @@ index 76cd282..ce51907 100644
    },
  });
  
+ const Day = ({
+-  date, isCurrentMonth, onChange, value, selectedDate, calendarDate
++  date, isCurrentMonth, onChange, value, selectedDate, calendarDate, taskCount = 0,
+ } : Props) => {
+-  const style = styles(isCurrentMonth,
+-    isCurrentMonth && (selectedDate.getDate() === calendarDate.getDate()));
++  const selectedGregorianDate = selectedDate.date?.timestamp || selectedDate.date;
++  const calendarGregorianDate = calendarDate.timestamp || calendarDate;
++  const isSelectedDate = selectedGregorianDate instanceof Date
++    && calendarGregorianDate instanceof Date
++    && selectedGregorianDate.getFullYear() === calendarGregorianDate.getFullYear()
++    && selectedGregorianDate.getMonth() === calendarGregorianDate.getMonth()
++    && selectedGregorianDate.getDate() === calendarGregorianDate.getDate();
++  const style = styles(isCurrentMonth, isSelectedDate);
+   return (
+     <TouchableHighlight
+       style={style.container}
+       onPress={() => onChange(date)}
++      underlayColor="#DCEAFF"
+     >
+-      <Text style={[style.textStyle]}>{value} </Text>
++      <View style={{ width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' }}>
++        <Text style={[style.textStyle]}>{value}</Text>
++        {taskCount > 0 ? (
++          <View style={{ position: 'absolute', top: 1, right: 1, minWidth: 16, height: 16, paddingHorizontal: 3, borderRadius: 8, backgroundColor: '#527FCB', alignItems: 'center', justifyContent: 'center' }}>
++            <Text style={{ color: '#FFFFFF', fontSize: 9, fontWeight: '700' }}>{taskCount}</Text>
++          </View>
++        ) : null}
++      </View>
+     </TouchableHighlight>
+   );
+ };
 diff --git a/node_modules/react-native-nepali-date-picker/src/CalendarInput/WeekHeader.js b/node_modules/react-native-nepali-date-picker/src/CalendarInput/WeekHeader.js
 index a51d3ea..5a2d63c 100644
 --- a/node_modules/react-native-nepali-date-picker/src/CalendarInput/WeekHeader.js
@@ -57,10 +122,32 @@ index a51d3ea..5a2d63c 100644
    </View>
  ));
 diff --git a/node_modules/react-native-nepali-date-picker/src/CalendarInput/index.js b/node_modules/react-native-nepali-date-picker/src/CalendarInput/index.js
-index a7fdc01..b8427b9 100644
+index a7fdc01..bbcfc75 100644
 --- a/node_modules/react-native-nepali-date-picker/src/CalendarInput/index.js
 +++ b/node_modules/react-native-nepali-date-picker/src/CalendarInput/index.js
-@@ -34,15 +34,15 @@ type Props = {
+@@ -1,12 +1,13 @@
+ import React, { Component } from 'react';
+ import {
+   View,
+-  Button,
++  TouchableOpacity,
+   Text,
+   Modal,
+-  Dimensions,
++  FlatList,
+ } from 'react-native';
+ import { Dropdown } from 'react-native-material-dropdown';
++import { TextField } from 'react-native-material-textfield';
+ import { clone } from 'lodash';
+ import NepaliDate from 'nepali-date';
+ import WeekHeader from './WeekHeader';
+@@ -29,23 +30,24 @@ type Props = {
+   value: Date,
+   dateType: string,
+   onSelect: (value: Date) => void,
++  taskCounts: Object,
+ }
+ 
  const styles = {
    container: {
      backgroundColor: BACKGROUND_COLOR,
@@ -78,15 +165,259 @@ index a7fdc01..b8427b9 100644
 +    paddingTop: 8,
    },
    headerContainer: {
-     marginBottom: 10,
-@@ -216,6 +216,7 @@ class Calendar extends Component<Props> {
+-    marginBottom: 10,
++    marginBottom: 4,
+   },
+   flexDirectionRow: {
+     flexDirection: 'row',
+@@ -69,19 +71,20 @@ class Calendar extends Component<Props> {
+     this.state = {
+       // // eslint-disable-next-line react/no-unused-state
+       date,
+-      prevDate : clone(date),
+       dateType,
+       currentYear,
+       currentMonth,
+       selectedDate,
+       yearList,
+       monthList,
++      yearPickerVisible: false,
+     };
+   }
+ 
+ 
+   getWeekDays(currentDate) {
+     const { date, selectedDate } = this.state;
++    const { taskCounts = {} } = this.props;
+     const days = [];
+     const calendarDate = currentDate;
+     for (let c = 0; c < 7; c += 1) {
+@@ -93,6 +96,7 @@ class Calendar extends Component<Props> {
+           isCurrentMonth={date.getMonth() === calendarDate.getMonth()}
+           calendarDate={clone(calendarDate)}
+           selectedDate={clone(selectedDate)}
++          taskCount={taskCounts[this.getDateKey(calendarDate)] || 0}
+           onChange={d => this.changeSelectedDate(d)}
+         />,
+       );
+@@ -101,16 +105,27 @@ class Calendar extends Component<Props> {
+     return days;
+   }
+ 
++  getDateKey(value) {
++    const gregorianDate = value instanceof Date ? value : value.timestamp;
++    if (!(gregorianDate instanceof Date)) return '';
++    const year = gregorianDate.getFullYear();
++    const month = String(gregorianDate.getMonth() + 1).padStart(2, '0');
++    const day = String(gregorianDate.getDate()).padStart(2, '0');
++    return `${year}-${month}-${day}`;
++  }
++
+   changeDateType(dateType) {
+-    // eslint-disable-next-line
+-    const selectedDate = this.state.date;
++    const { selectedDate } = this.state;
+     const date = convertDate(selectedDate.date, dateType);
++    const nextSelectedDate = convertDate(selectedDate.date, DATE_TYPE_BS);
+     const yearList = convertToDropDownData(date.getYearList());
+     const monthList = convertToDropDownData(getMonthList(dateType));
+     this.setState({
+       dateType,
+       date,
+-      selectedDate: date,
++      selectedDate: nextSelectedDate,
++      currentYear: date.getYear(),
++      currentMonth: date.getMonth(),
+       yearList,
+       monthList,
+     });
+@@ -124,14 +139,36 @@ class Calendar extends Component<Props> {
+       }
+       return null;
+     }).filter(m => m != null);
+-    date.setMonth(nextMonth);
+-    this.setState({ currentMonth });
++    date.setMonth(nextMonth[0]);
++    this.setState({ currentMonth: nextMonth[0], currentYear: date.getYear() });
+   }
+ 
+   changeYear(currentYear) {
+     const { date } = this.state;
+-    date.setYear(currentYear);
+-    this.setState({ currentYear });
++    const year = Number(currentYear);
++    date.setYear(year);
++    this.setState({
++      currentYear: year,
++      currentMonth: date.getMonth(),
++      yearPickerVisible: false,
++    });
++  }
++
++  changeVisibleMonth(offset) {
++    const { date, dateType } = this.state;
++    if (dateType === DATE_TYPE_BS) {
++      const atFirstSupportedMonth = date.getYear() === 2000 && date.getMonth() === 0;
++      const atLastSupportedMonth = date.getYear() === 2088 && date.getMonth() === 11;
++      if ((offset < 0 && atFirstSupportedMonth) || (offset > 0 && atLastSupportedMonth)) return;
++    }
++    const nextDate = offset < 0 ? date.getPrevMonth() : date.getNextMonth();
++    const yearList = convertToDropDownData(nextDate.getYearList());
++    this.setState({
++      date: nextDate,
++      currentYear: nextDate.getYear(),
++      currentMonth: nextDate.getMonth(),
++      yearList,
++    });
+   }
+ 
+ 
+@@ -151,16 +188,15 @@ class Calendar extends Component<Props> {
+ 
+   render() {
+     const {
+-      dateType, date, yearList, monthList, selectedDate, prevDate,
++      dateType, date, yearList, monthList, yearPickerVisible,
+     } = this.state;
+-    const { onChange, onCancel } = this.props;
+     const startingDate = date.getStartingDate();
+     const data = [];
+     for (let r = 0; r < NUM_OF_WEEKS; r += 1) {
+       const calendarRow = (
+         <View
+           key={startingDate}
+-          style={{ flexDirection: 'row', marginTop: 10, marginBottom: 10 }}
++          style={{ flexDirection: 'row', marginTop: 2, marginBottom: 2 }}
+         >
+           {this.getWeekDays(startingDate)}
+         </View>
+@@ -185,16 +221,29 @@ class Calendar extends Component<Props> {
+         <View style={[styles.header]}>
+           <View style={[styles.headerContainer]}>
+             <View style={styles.flexDirectionRow}>
+-              <View style={{ width: '25%', marginLeft: 10 }}>
+-                <Dropdown
+-                  value={date.getYear()}
+-                  data={yearList}
+-                  itemColor={FONT_COLOR_BLACK_RGBA}
+-                  textColor={FONT_COLOR_WHITE_RGBA}
+-                  selectedItemColor={FONT_COLOR_GREY_RGBA}
+-                  onChangeText={v => this.changeYear(v)}
+-                />
+-              </View>
++              <TouchableOpacity
++                onPress={() => this.setState({ yearPickerVisible: true })}
++                accessibilityRole="button"
++                accessibilityLabel={`Choose year, current year ${date.getYear()}`}
++                style={{ width: '25%', marginLeft: 10 }}
++              >
++                <View pointerEvents="none">
++                  <TextField
++                    label=""
++                    labelHeight={30}
++                    value={String(date.getYear())}
++                    editable={false}
++                    textColor={FONT_COLOR_WHITE_RGBA}
++                    renderAccessory={() => (
++                      <View style={{ width: 24, height: 24, alignItems: 'center', justifyContent: 'center' }}>
++                        <View style={{ width: 12, height: 6, overflow: 'hidden', alignItems: 'center' }}>
++                          <View style={{ width: 8, height: 8, backgroundColor: 'rgba(0, 0, 0, .38)', transform: [{ translateY: -4 }, { rotate: '45deg' }] }} />
++                        </View>
++                      </View>
++                    )}
++                  />
++                </View>
++              </TouchableOpacity>
+               <View style={{ width: '70%' }}>
+                 <View style={styles.flexDirectionRowReverse}>
+                   <View style={{ width: 52 }}>
+@@ -211,11 +260,57 @@ class Calendar extends Component<Props> {
+               </View>
+             </View>
+ 
+-            <View style={{ alignContent: 'center', alignItems: 'center', marginBottom: 20 }}>
+-              <View style={{ width: 120 }}>
++            {yearPickerVisible ? (
++              <Modal
++                transparent
++                animationType="fade"
++                visible
++                onRequestClose={() => this.setState({ yearPickerVisible: false })}
++              >
++                <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: 'rgba(0, 0, 0, 0.35)' }}>
++                  <View style={{ width: '82%', maxHeight: '72%', padding: 12, borderRadius: 14, backgroundColor: BACKGROUND_COLOR }}>
++                    <Text style={{ marginBottom: 8, color: APP_COLOR, fontSize: 16, fontWeight: '700' }}>
++                      Select year
++                    </Text>
++                    <FlatList
++                      key={`years-${date.getYear()}`}
++                      data={yearList}
++                      initialScrollIndex={Math.max(0, yearList.findIndex(item => item.value === date.getYear()))}
++                      getItemLayout={(_, index) => ({ length: 44, offset: 44 * index, index })}
++                      keyExtractor={item => String(item.value)}
++                      renderItem={({ item }) => {
++                        const selected = item.value === date.getYear();
++                        return (
++                          <TouchableOpacity
++                            onPress={() => this.changeYear(item.value)}
++                            style={{ height: 44, paddingHorizontal: 12, borderRadius: 8, backgroundColor: selected ? '#DCEAFF' : BACKGROUND_COLOR, justifyContent: 'center' }}
++                          >
++                            <Text style={{ color: selected ? APP_COLOR : FONT_COLOR_BLACK_RGBA, fontWeight: selected ? '700' : '400' }}>
++                              {item.value}
++                            </Text>
++                          </TouchableOpacity>
++                        );
++                      }}
++                    />
++                  </View>
++                </View>
++              </Modal>
++            ) : null}
++
++            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: 5 }}>
++              <TouchableOpacity
++                onPress={() => this.changeVisibleMonth(-1)}
++                style={{ width: 42, height: 40, alignItems: 'center', justifyContent: 'center' }}
++                accessibilityRole="button"
++                accessibilityLabel="Previous month"
++              >
++                <Text style={{ color: FONT_COLOR_WHITE_RGBA, fontSize: 24 }}>&lt;</Text>
++              </TouchableOpacity>
++              <View style={{ width: 150 }}>
                  <Dropdown
                    value={monthList[date.getMonth()].value}
                    data={monthList}
-+                    itemCount={12}
++                  itemCount={12}
                    fontSize={20}
                    containerStyle={{ marginTop: -15 }}
                    itemColor={FONT_COLOR_BLACK_RGBA}
+@@ -224,6 +319,14 @@ class Calendar extends Component<Props> {
+                   onChangeText={v => this.changeMonth(v)}
+                 />
+               </View>
++              <TouchableOpacity
++                onPress={() => this.changeVisibleMonth(1)}
++                style={{ width: 42, height: 40, alignItems: 'center', justifyContent: 'center' }}
++                accessibilityRole="button"
++                accessibilityLabel="Next month"
++              >
++                <Text style={{ color: FONT_COLOR_WHITE_RGBA, fontSize: 24 }}>&gt;</Text>
++              </TouchableOpacity>
+             </View>
+ 
+           </View>
+@@ -233,11 +336,6 @@ class Calendar extends Component<Props> {
+           <View style={{ width: '95%' }}>
+             <WeekHeader />
+             {data}
+-            <View style={{ flexDirection: 'row-reverse' }}>
+-              <Button title="Ok" onPress={() => onChange && onChange(selectedDate)} />
+-              <Button title="Cancel" onPress={() => onCancel && onCancel(prevDate)} />
+-
+-            </View>
+           </View>
+         </View>
+       </View>
 diff --git a/node_modules/react-native-nepali-date-picker/src/common/Constant.js b/node_modules/react-native-nepali-date-picker/src/common/Constant.js
 index 97c54cd..f09de87 100644
 --- a/node_modules/react-native-nepali-date-picker/src/common/Constant.js
@@ -107,3 +438,48 @@ index 97c54cd..f09de87 100644
 +export const FONT_COLOR_GREY_RGBA = 'rgba(100, 122, 158, 1)';
  
  export const FONT_COLOR_BLACK_RGBA = 'rgba(0, 0, 0, 1)';
+diff --git a/node_modules/react-native-nepali-date-picker/src/index.js b/node_modules/react-native-nepali-date-picker/src/index.js
+index 97d0f12..a8082a0 100644
+--- a/node_modules/react-native-nepali-date-picker/src/index.js
++++ b/node_modules/react-native-nepali-date-picker/src/index.js
+@@ -1,32 +1,13 @@
+-import React, { Component } from 'react';
+-import {
+-  View, Button, Text, Modal,
+-} from 'react-native';
++import React from 'react';
+ import CalendarInput from './CalendarInput';
+ 
+-const Calendar = ({ onChange, onCancel }) => (
+-  <View
+-    style={{
+-      position: 'absolute',
+-    }}
+-  >
+-    <Modal
+-      animationType="slide"
+-      transparent
+-    >
+-      <View
+-        style={{
+-          flex: 1,
+-          flexDirection: 'column',
+-          justifyContent: 'center',
+-          alignItems: 'center',
+-          backgroundColor: 'rgba(52, 52, 52, 0.8)',
+-        }}
+-      >
+-        <CalendarInput onChange={onChange} onCancel={onCancel} />
+-      </View>
+-    </Modal>
+-  </View>
++const Calendar = ({ value, dateType, taskCounts, onChange }) => (
++  <CalendarInput
++    value={value || new Date()}
++    dateType={dateType}
++    taskCounts={taskCounts}
++    onSelect={onChange}
++  />
+ );
+ 
+ export default Calendar;
