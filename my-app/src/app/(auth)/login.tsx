@@ -62,7 +62,14 @@ export default function LoginScreen() {
     setLoading(true);
     await login(email.trim().toLowerCase(), password);
     router.replace('/(tabs)/home');
-  } catch (error) {
+  } catch (error: any) {
+    console.log('Error message:', error.message);
+    console.log('Error response:', error.response);
+    console.log('Error request:', error.request ? {
+      readyState: error.request.readyState,
+      status: error.request.status,
+      responseURL: error.request.responseURL,
+    } : undefined);
     Alert.alert(
       'Login Failed',
       error instanceof Error ? error.message : 'Something went wrong.'

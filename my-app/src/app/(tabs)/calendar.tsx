@@ -2,16 +2,28 @@ import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  ScrollView,
+  FlatList,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
+import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import NepaliCalendarPicker from 'react-native-nepali-date-picker';
 
-import { getAllTasks, type BackendTask } from '@/services/taskServices';
+import {
+  deleteTask,
+  getAllTasks,
+  updateTaskCompletion,
+  type BackendTask,
+} from '@/services/taskServices';
+import {
+  cancelTaskReminders,
+  scheduleTaskReminders,
+} from '@/services/notificationService';
+import { useCalendarDate } from '@/context/CalendarDateContext';
 import { COLORS } from '@/theme/colors';
 
 function getDateKey(date: Date) {
@@ -49,13 +61,16 @@ export default function CalendarScreen() {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [showSelectedTasks, setShowSelectedTasks] = useState(false);
   const [calendarKey, setCalendarKey] = useState(0);
+  const { setSelectedCalendarDate } = useCalendarDate();
 
   useFocusEffect(
     useCallback(() => {
       let cancelled = false;
+      const today = new Date();
       setCalendarKey((key) => key + 1);
-      setSelectedDate(new Date());
-      setShowSelectedTasks(false);
+      setSelectedDate(today);
+      setSelectedCalendarDate(getDateKey(today));
+      setShowSelectedTasks(true);
       setLoading(true);
 
       getAllTasks()
@@ -77,7 +92,7 @@ export default function CalendarScreen() {
       return () => {
         cancelled = true;
       };
-    }, [])
+    }, [setSelectedCalendarDate])
   );
 
   const taskCounts = useMemo(() => {
@@ -97,8 +112,65 @@ export default function CalendarScreen() {
   );
 
   const handleDateSelect = (value: unknown) => {
-    setSelectedDate(toGregorianDate(value));
+    const date = toGregorianDate(value);
+    setSelectedDate(date);
+    setSelectedCalendarDate(getDateKey(date));
     setShowSelectedTasks(true);
+  };
+
+  const handleToggleTask = async (task: BackendTask) => {
+    const nextCompleted = !task.isCompleted;
+    setTasks((current) => current.map((item) =>
+      item._id === task._id ? { ...item, isCompleted: nextCompleted } : item
+    ));
+
+    try {
+      await updateTaskCompletion(task._id, nextCompleted);
+    } catch (error: any) {
+      setTasks((current) => current.map((item) =>
+        item._id === task._id ? { ...item, isCompleted: task.isCompleted } : item
+      ));
+      Alert.alert(
+        'Could not update task',
+        error?.response?.data?.message ?? 'Please try again.'
+      );
+      return;
+    }
+
+    try {
+      if (nextCompleted) await cancelTaskReminders(task._id);
+      else await scheduleTaskReminders({ ...task, isCompleted: false });
+    } catch (reminderError) {
+      console.warn('Could not update the task reminder.', reminderError);
+    }
+  };
+
+  const handleDeleteTask = (task: BackendTask) => {
+    Alert.alert('Delete task?', `Delete “${task.title}”?`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await deleteTask(task._id);
+            setTasks((current) => current.filter((item) => item._id !== task._id));
+          } catch (error: any) {
+            Alert.alert(
+              'Could not delete task',
+              error?.response?.data?.message ?? 'Please try again.'
+            );
+            return;
+          }
+
+          try {
+            await cancelTaskReminders(task._id);
+          } catch (reminderError) {
+            console.warn('Could not cancel reminders for the deleted task.', reminderError);
+          }
+        },
+      },
+    ]);
   };
 
   return (
@@ -125,30 +197,72 @@ export default function CalendarScreen() {
         ) : selectedTasks.length === 0 ? (
           <Text style={styles.emptyText}>No tasks for this date.</Text>
         ) : (
-          <ScrollView style={styles.taskScroll} contentContainerStyle={styles.taskList}>
-            {selectedTasks.map((task) => (
-              <View key={task._id} style={styles.taskRow}>
-                <View style={styles.taskTextGroup}>
-                  <Text
-                    style={[styles.taskTitle, task.isCompleted && styles.completedTaskTitle]}
-                  >
-                    {task.title}
-                  </Text>
-                  {task.timeFrom && task.timeUntil ? (
-                    <Text style={styles.taskTime}>
-                      {formatTime(task.timeFrom)} – {formatTime(task.timeUntil)}
+          <FlatList
+            data={selectedTasks}
+            keyExtractor={(task) => task._id}
+            style={styles.taskScroll}
+            contentContainerStyle={styles.taskList}
+            renderItem={({ item: task }) => (
+              <Swipeable
+                containerStyle={styles.swipeContainer}
+                friction={2}
+                renderLeftActions={(_progress, _translation, swipeableMethods) => (
+                  <View style={styles.actionReveal}>
+                    <TouchableOpacity
+                      style={styles.completeAction}
+                      onPress={() => {
+                        void handleToggleTask(task);
+                        swipeableMethods.close();
+                      }}
+                      accessibilityRole="button"
+                      accessibilityLabel={task.isCompleted ? 'Mark task incomplete' : 'Complete task'}
+                    >
+                      <Text style={styles.actionText}>
+                        {task.isCompleted ? 'Undo' : 'Complete'}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+                renderRightActions={() => (
+                  <View style={styles.actionReveal}>
+                    <TouchableOpacity
+                      style={styles.deleteAction}
+                      onPress={() => handleDeleteTask(task)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Delete ${task.title}`}
+                    >
+                      <Text style={styles.actionText}>Delete</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+                overshootLeft={false}
+                overshootRight={false}
+                leftThreshold={32}
+                rightThreshold={32}
+              >
+                <View style={styles.taskRow}>
+                  <View style={styles.taskTextGroup}>
+                    <Text
+                      style={[styles.taskTitle, task.isCompleted && styles.completedTaskTitle]}
+                    >
+                      {task.title}
                     </Text>
-                  ) : null}
-                </View>
+                    {task.timeFrom && task.timeUntil ? (
+                      <Text style={styles.taskTime}>
+                        {formatTime(task.timeFrom)} – {formatTime(task.timeUntil)}
+                      </Text>
+                    ) : null}
+                  </View>
 
-                <View style={[styles.statusBadge, task.isCompleted ? styles.completedBadge : styles.pendingBadge]}>
-                  <Text style={[styles.statusText, task.isCompleted ? styles.completedText : styles.pendingText]}>
-                    {task.isCompleted ? 'Completed' : 'Pending'}
-                  </Text>
+                  <View style={[styles.statusBadge, task.isCompleted ? styles.completedBadge : styles.pendingBadge]}>
+                    <Text style={[styles.statusText, task.isCompleted ? styles.completedText : styles.pendingText]}>
+                      {task.isCompleted ? 'Completed' : 'Pending'}
+                    </Text>
+                  </View>
                 </View>
-              </View>
-            ))}
-          </ScrollView>
+              </Swipeable>
+            )}
+          />
         )}
       </View>
     </SafeAreaView>
@@ -213,6 +327,37 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
+  },
+  swipeContainer: {
+    overflow: 'hidden',
+    borderRadius: 11,
+  },
+  actionReveal: {
+    width: 78,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.background,
+  },
+  completeAction: {
+    width: 78,
+    minHeight: 56,
+    borderRadius: 11,
+    backgroundColor: '#66CC66',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  deleteAction: {
+    width: 78,
+    minHeight: 56,
+    borderRadius: 11,
+    backgroundColor: '#D87878',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  actionText: {
+    color: COLORS.white,
+    fontSize: 12,
+    fontWeight: '700',
   },
   taskTextGroup: {
     flex: 1,

@@ -12,11 +12,12 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import DateTimePicker from '@expo/ui/community/datetime-picker';
 
 import { getLists, type BackendList } from '@/services/listServices';
 import { createTask } from '@/services/taskServices';
+import { scheduleTaskReminders } from '@/services/notificationService';
 import { getAutoListIcon } from '@/utils/listIcon';
 import { COLORS } from '@/theme/colors';
 
@@ -42,6 +43,7 @@ function formatSavedTime(value: string) {
 }
 
 export default function AddTaskScreen() {
+  const { dueDate: requestedDueDate } = useLocalSearchParams<{ dueDate?: string }>();
   const [title, setTitle] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [timeFrom, setTimeFrom] = useState('');
@@ -58,6 +60,16 @@ export default function AddTaskScreen() {
   const [timeField, setTimeField] = useState<'from' | 'until'>('from');
   const [draftFromHour, setDraftFromHour] = useState('09');
   const [draftUntilHour, setDraftUntilHour] = useState('14');
+
+  useEffect(() => {
+    if (!requestedDueDate || !/^\d{4}-\d{2}-\d{2}$/.test(requestedDueDate)) return;
+
+    const date = new Date(`${requestedDueDate}T12:00:00`);
+    if (formatDate(date) !== requestedDueDate) return;
+
+    setDueDate(requestedDueDate);
+    setSelectedDate(date);
+  }, [requestedDueDate]);
 
   useEffect(() => {
     async function loadLists() {
@@ -92,13 +104,19 @@ export default function AddTaskScreen() {
     try {
       setSaving(true);
 
-      await createTask({
+      const savedTask = await createTask({
         title: trimmedTitle,
         listId: selectedListId || undefined,
         dueDate: dueDate || undefined,
         timeFrom: timeFrom.trim() || undefined,
         timeUntil: timeUntil.trim() || undefined,
       });
+
+      try {
+        await scheduleTaskReminders(savedTask);
+      } catch (notificationError) {
+        console.warn('Task saved, but its reminders could not be scheduled.', notificationError);
+      }
 
       router.back();
     } catch (error: any) {

@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Modal,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -17,6 +19,7 @@ export default function ProfileScreen() {
   const { user, logout } = useAuth();
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
+  const [aboutVisible, setAboutVisible] = useState(false);
 
   const handleLogout = async () => {
     if (loggingOut) return;
@@ -37,11 +40,6 @@ export default function ProfileScreen() {
 
   const menuItems = [
     {
-      label: 'My Tasks',
-      icon: 'clipboard-outline' as const,
-      onPress: () => {},
-    },
-    {
       label: 'Settings',
       icon: 'settings-outline' as const,
       onPress: () => {},
@@ -49,7 +47,7 @@ export default function ProfileScreen() {
     {
       label: 'About App',
       icon: 'information-circle-outline' as const,
-      onPress: () => {},
+      onPress: () => setAboutVisible(true),
     },
   ];
 
@@ -127,6 +125,33 @@ export default function ProfileScreen() {
           />
         </TouchableOpacity>
       </View>
+
+      <Modal
+        visible={aboutVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setAboutVisible(false)}
+      >
+        <Pressable
+          style={styles.aboutOverlay}
+          onPress={() => setAboutVisible(false)}
+          accessibilityRole="button"
+          accessibilityLabel="Close About App"
+        >
+          <View pointerEvents="none" style={styles.aboutCard}>
+            <View style={styles.aboutHeader}>
+              <Text style={styles.aboutTitle}>About App</Text>
+            </View>
+
+            <View style={styles.aboutPoints}>
+              <Text style={styles.aboutPoint}>• Organize tasks in custom lists with due dates and time ranges.</Text>
+              <Text style={styles.aboutPoint}>• The Home screen is focused on pending tasks, while completed tasks remain available in the calendar by date.</Text>
+              <Text style={styles.aboutPoint}>• Review weekly task completion and consistency across past, current, and upcoming weeks.</Text>
+              <Text style={styles.aboutPoint}>• Create a task for a selected calendar date directly from the add button.</Text>
+            </View>
+          </View>
+        </Pressable>
+      </Modal>
     </ScrollView>
   );
 }
@@ -206,5 +231,35 @@ const styles = StyleSheet.create({
   },
   logoutLabel: {
     color: COLORS.primary,
+  },
+  aboutOverlay: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: 24,
+    backgroundColor: `${COLORS.black}66`,
+  },
+  aboutCard: {
+    padding: 18,
+    borderRadius: 18,
+    backgroundColor: COLORS.white,
+  },
+  aboutHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  aboutTitle: {
+    color: COLORS.heading,
+    fontSize: 18,
+    fontWeight: '700',
+  },
+  aboutPoints: {
+    gap: 12,
+  },
+  aboutPoint: {
+    color: COLORS.secondary,
+    fontSize: 14,
+    lineHeight: 21,
   },
 });

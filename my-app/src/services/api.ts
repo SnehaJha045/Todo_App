@@ -8,6 +8,8 @@ const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
+console.log('API URL:', api.defaults.baseURL);
+
 //request interceptor to add session cookie to request headers
 
 api.interceptors.request.use(async (config) => {

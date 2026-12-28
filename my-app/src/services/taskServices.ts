@@ -16,10 +16,15 @@ export type BackendTask = {
   timeFrom?: string;
   timeUntil?: string;
   isCompleted: boolean;
+  createdAt?: string;
 };
 //Create task
-export async function createTask(input: CreateTaskInput): Promise<void> {
-  await api.post('/tasks', input);
+export async function createTask(input: CreateTaskInput): Promise<BackendTask> {
+  const response = await api.post<{ success: boolean; task: BackendTask }>(
+    '/tasks',
+    input
+  );
+  return response.data.task;
 }
 //Get task
 export async function getTasks(listId: string): Promise<BackendTask[]> {
@@ -49,4 +54,8 @@ export async function updateTaskCompletion(
   );
 
   return response.data.task;
+}
+
+export async function deleteTask(taskId: string): Promise<void> {
+  await api.delete(`/tasks/${taskId}`);
 }

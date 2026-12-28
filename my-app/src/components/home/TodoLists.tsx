@@ -43,7 +43,8 @@ export default function TodoLists({
       contentContainerStyle={styles.listsContainer}
       renderItem={({ item }) => {
         const selected = activeList === item.name;
-        const tasks = tasksByListId[item.id] ?? [];
+        const allTasks = tasksByListId[item.id] ?? [];
+        const tasks = allTasks.filter((task) => !task.isCompleted);
         const listWithTaskCount = {
           ...item,
           count: `${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'}`,
@@ -68,7 +69,9 @@ export default function TodoLists({
                   <Text style={styles.emptyTasks}>
                     {loadingTasks
                       ? 'Loading tasks...'
-                      : 'No tasks in this list yet.'}
+                      : allTasks.length > 0
+                        ? 'No pending tasks in this list.'
+                        : 'No tasks in this list yet.'}
                   </Text>
                 }
                 renderItem={({ item: task }) => (
@@ -90,19 +93,17 @@ export default function TodoLists({
                     leftThreshold={48}
                   >
                     <View style={styles.taskRow}>
-                    <Text
-                      style={[
-                        styles.taskTitle,
-                        task.isCompleted && styles.completedTaskTitle,
-                      ]}
-                    >
-                      {task.title}
-                    </Text>
-                    {task.timeFrom && task.timeUntil ? (
-                      <Text style={styles.taskTime}>
-                        {formatTime(task.timeFrom)} – {formatTime(task.timeUntil)}
+                      <View style={styles.taskInfo}>
+                        <Text style={styles.taskTitle}>{task.title}</Text>
+                        {task.timeFrom && task.timeUntil ? (
+                          <Text style={styles.taskTime}>
+                            {formatTime(task.timeFrom)} - {formatTime(task.timeUntil)}
+                          </Text>
+                        ) : null}
+                      </View>
+                      <Text style={styles.taskDate}>
+                        {task.dueDate ? formatDate(task.dueDate) : 'No date'}
                       </Text>
-                    ) : null}
                     </View>
                   </Swipeable>
                 )}
@@ -120,6 +121,16 @@ function formatTime(value: string) {
   const hour = Number(hourText);
 
   return `${hour % 12 || 12}:${minute} ${hour < 12 ? 'AM' : 'PM'}`;
+}
+
+function formatDate(value: string) {
+  const [year, month, day] = value.slice(0, 10).split('-').map(Number);
+  if (!year || !month || !day) return value;
+
+  return new Date(year, month - 1, day).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+  });
 }
 
 const styles = StyleSheet.create({
@@ -150,18 +161,19 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
   },
   taskTitle: {
-    flex: 1,
     color: COLORS.heading,
     fontSize: 14,
+    fontWeight: '600',
   },
-  completedTaskTitle: {
-    color: COLORS.inputText,
-    fontWeight: '700',
-    textDecorationLine: 'line-through',
-    textDecorationStyle: 'double',
-    textDecorationColor: '#243F78',
+  taskInfo: {
+    flex: 1,
+    gap: 3,
   },
   taskTime: {
+    color: COLORS.secondary,
+    fontSize: 12,
+  },
+  taskDate: {
     color: COLORS.primary,
     fontSize: 12,
     fontWeight: '600',

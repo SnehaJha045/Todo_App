@@ -8,6 +8,7 @@ import {
     StyleSheet,
     View,
 } from 'react-native';
+import { useCalendarDate } from '@/context/CalendarDateContext';
 
 const COLORS = {
     primary: '#527FCB',
@@ -17,6 +18,20 @@ const COLORS = {
 };
 
 export default function TabLayout() {
+    const { selectedCalendarDate } = useCalendarDate();
+
+    function openAddTask() {
+        if (selectedCalendarDate) {
+            router.push({
+                pathname: '/addTask',
+                params: { dueDate: selectedCalendarDate },
+            });
+            return;
+        }
+
+        router.push('/addTask');
+    }
+
     return (
         <Tabs
             screenOptions={{
@@ -69,7 +84,7 @@ export default function TabLayout() {
 
                     tabBarButton: () => (
                         <TouchableOpacity
-                            onPress={() => router.push('/addTask')}
+                            onPress={openAddTask}
                             activeOpacity={0.8}
                             style={styles.plusTab}
                         >
@@ -112,14 +127,6 @@ export default function TabLayout() {
                             color={focused ? COLORS.primary : COLORS.secondary}
                         />
                     ),
-                }}
-            />
-
-            {/* HIDE ADD TASK FROM TAB BAR */}
-            <Tabs.Screen
-                name="addTask"
-                options={{
-                    href: null,
                 }}
             />
 

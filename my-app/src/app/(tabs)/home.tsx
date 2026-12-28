@@ -21,6 +21,10 @@ import {
   updateTaskCompletion,
   type BackendTask,
 } from '@/services/taskServices';
+import {
+  cancelTaskReminders,
+  scheduleTaskReminders,
+} from '@/services/notificationService';
 
 import { deleteList as deleteListRequest, getLists } from '@/services/listServices';
 
@@ -90,6 +94,14 @@ export default function TodoScreen() {
         'Could not update task',
         error?.response?.data?.message ?? 'Please try again.'
       );
+      return;
+    }
+
+    try {
+      if (nextCompleted) await cancelTaskReminders(task._id);
+      else await scheduleTaskReminders({ ...task, isCompleted: false });
+    } catch (reminderError) {
+      console.warn('Could not update the task reminder.', reminderError);
     }
   };
 
