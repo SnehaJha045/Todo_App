@@ -1,5 +1,4 @@
-
-import React from 'react';
+﻿import React from 'react';
 
 import {
     View,
@@ -36,14 +35,9 @@ export default function HomeHeader() {
 
     return (
         <View style={styles.header}>
-
-            <View>
+            <View style={styles.headerText}>
                 <Text style={styles.greeting}>
-                     Hello, {user?.name ?? 'there'}! 👋
-                </Text>
-
-                <Text style={styles.subtitle}>
-                    Good morning!
+                    Hello, {user?.name ?? 'there'}! 👋
                 </Text>
             </View>
 
@@ -66,18 +60,21 @@ export default function HomeHeader() {
                     </View>
                 ) : null}
             </TouchableOpacity>
-
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-
     header: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
         marginBottom: 25,
+    },
+
+    headerText: {
+        flex: 1,
+        marginRight: 12,
     },
 
     bellButton: {
@@ -111,11 +108,4 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         color: COLORS.heading,
     },
-
-    subtitle: {
-        fontSize: 14,
-        color: COLORS.secondary,
-        marginTop: 4,
-    },
-
 });

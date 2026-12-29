@@ -9,6 +9,7 @@ import {
     View,
 } from 'react-native';
 import { useCalendarDate } from '@/context/CalendarDateContext';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const COLORS = {
     primary: '#527FCB',
@@ -19,6 +20,7 @@ const COLORS = {
 
 export default function TabLayout() {
     const { selectedCalendarDate } = useCalendarDate();
+    const insets = useSafeAreaInsets();
 
     function openAddTask() {
         if (selectedCalendarDate) {
@@ -40,7 +42,15 @@ export default function TabLayout() {
                 tabBarActiveTintColor: COLORS.primary,
                 tabBarInactiveTintColor: COLORS.secondary,
 
-                tabBarStyle: styles.tabBar,
+                // The custom fixed height otherwise leaves Android's gesture /
+                // navigation area outside the bar and can hide the bar content.
+                tabBarStyle: [
+                    styles.tabBar,
+                    {
+                        height: 65 + insets.bottom,
+                        paddingBottom: 5 + insets.bottom,
+                    },
+                ],
                 tabBarLabelStyle: styles.tabLabel,
             }}
         >
